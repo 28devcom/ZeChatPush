@@ -1,67 +1,72 @@
 <template>
   <div>
     <q-table
-      class="my-sticky-dynamic"
-      title="Contatos"
       :id="`tabela-contatos-${isChatContact ? 'atendimento' : ''}`"
-      :data="contacts"
-      :columns="columns"
-      :loading="loading"
-      row-key="id"
-      virtual-scroll
-      :virtual-scroll-item-size="48"
-      :virtual-scroll-sticky-size-start="48"
-      :pagination.sync="pagination"
-      :rows-per-page-options="[0]"
-      @virtual-scroll="onScroll"
       :bordered="isChatContact"
-      :square="isChatContact"
-      :flat="isChatContact"
-      :separator="isChatContact ? 'vertical' : 'horizontal'"
       :class="{
         'q-ma-lg': !isChatContact,
         'q-ml-md heightChat': isChatContact
       }"
+      :columns="columns"
+      :data="contacts"
+      :flat="isChatContact"
+      :loading="loading"
+      :pagination.sync="pagination"
+      :rows-per-page-options="[0]"
+      :separator="isChatContact ? 'vertical' : 'horizontal'"
+      :square="isChatContact"
+      :virtual-scroll-item-size="48"
+      :virtual-scroll-sticky-size-start="48"
+      class="my-sticky-dynamic"
+      row-key="id"
+      title="Contatos"
+      virtual-scroll
+      @virtual-scroll="onScroll"
     >
       <template v-slot:top>
-        <div class="row col-2 q-table__title items-center ">
+        <div class="row col-2 q-table__title items-center">
           <q-btn
             v-if="isChatContact"
             class="q-mr-sm"
             color="black"
-            round
             flat
             icon="mdi-close"
+            round
             @click="$router.push({ name: 'chat-empty' })"
           />
           Contatos
         </div>
+
         <q-space />
+
         <q-input
+          v-model="filter"
           :class="{
-          'order-last q-mt-md': $q.screen.width < 500
-        }"
-          style="width: 300px"
+            'order-last q-mt-md': $q.screen.width < 500
+          }"
+          class="q-mr-sm"
+          clearable
+          debounce="500"
           dense
           outlined
-          rounded
-          debounce="500"
-          v-model="filter"
-          clearable
           placeholder="Localize"
+          rounded
+          style="width: 300px"
           @input="filtrarContato"
         >
           <template v-slot:prepend>
             <q-icon name="search" />
           </template>
         </q-input>
+
         <q-space />
+
         <q-btn-dropdown
+          class="glossy"
           color="primary"
           label="Adicionar"
           rounded
           split
-          class="glossy"
           @click="selectedContactId = null; modalContato = true"
         >
           <q-list separator>
@@ -71,98 +76,111 @@
               @click="confirmarSincronizarContatos"
             >
               <q-item-section>
-                <q-item-label>Importar do Whatsapp</q-item-label>
+                <q-item-label>
+                  Importar do Whatsapp
+                </q-item-label>
               </q-item-section>
             </q-item>
+
             <q-item
               clickable
               v-close-popup
               @click="modalImportarContatos = true"
             >
               <q-item-section>
-                <q-item-label>Importar .CSV</q-item-label>
+                <q-item-label>
+                  Importar .CSV
+                </q-item-label>
               </q-item-section>
             </q-item>
+
             <q-item
               clickable
               v-close-popup
               @click="handleExportContacts"
             >
               <q-item-section>
-                <q-item-label>Exportar</q-item-label>
+                <q-item-label>
+                  Exportar
+                </q-item-label>
               </q-item-section>
             </q-item>
           </q-list>
         </q-btn-dropdown>
       </template>
+
       <template v-slot:body-cell-profilePicUrl="props">
         <q-td>
           <q-avatar style="border: 1px solid #9e9e9ea1 !important">
             <q-icon
+              v-if="!props.value"
+              color="grey-5"
               name="mdi-account"
               size="1.5em"
-              color="grey-5"
-              v-if="!props.value"
             />
             <q-img
+              v-else
               :src="props.value"
               style="max-width: 150px"
             >
               <template v-slot:error>
                 <q-icon
+                  color="grey-5"
                   name="mdi-account"
                   size="1.5em"
-                  color="grey-5"
                 />
               </template>
             </q-img>
           </q-avatar>
         </q-td>
       </template>
+
       <template v-slot:body-cell-acoes="props">
         <q-td class="text-center">
           <q-btn
-            flat
-            round
-            icon="img:whatsapp-logo.png"
-            @click="handleSaveTicket(props.row, 'whatsapp')"
             v-if="props.row.number"
+            flat
+            icon="img:whatsapp-logo.png"
+            round
+            @click="handleSaveTicket(props.row, 'whatsapp')"
           />
           <q-btn
-            flat
-            round
-            icon="img:instagram-logo.png"
-            @click="handleSaveTicket(props.row, 'instagram')"
             v-if="props.row.instagramPK"
+            flat
+            icon="img:instagram-logo.png"
+            round
+            @click="handleSaveTicket(props.row, 'instagram')"
           />
           <q-btn
-            flat
-            round
-            icon="img:telegram-logo.png"
-            @click="handleSaveTicket(props.row, 'telegram')"
             v-if="props.row.telegramId"
+            flat
+            icon="img:telegram-logo.png"
+            round
+            @click="handleSaveTicket(props.row, 'telegram')"
           />
           <q-btn
             flat
-            round
             icon="edit"
+            round
             @click="editContact(props.row.id)"
           />
           <q-btn
             flat
-            round
             icon="mdi-delete"
+            round
             @click="deleteContact(props.row.id)"
           />
         </q-td>
       </template>
-      <template v-slot:pagination="{ pagination }">
-        {{ contacts.length }}/{{ pagination.rowsNumber }}
+
+      <template v-slot:pagination="{ pagination: paginationData }">
+        {{ contacts.length }}/{{ paginationData.rowsNumber }}
       </template>
     </q-table>
+
     <ContatoModal
-      :contactId="selectedContactId"
-      :modalContato.sync="modalContato"
+      :contact-id="selectedContactId"
+      :modal-contato.sync="modalContato"
       @contatoModal:contato-editado="UPDATE_CONTACTS"
       @contatoModal:contato-criado="UPDATE_CONTACTS"
     />
@@ -173,53 +191,64 @@
       position="top"
       @show="abrirEnvioArquivo"
     >
-      <q-card style="width: 400px;">
+      <q-card style="width: 400px">
         <q-card-section class="row items-center">
-          <div class="text-h6">Selecione o arquivo</div>
+          <div class="text-h6">
+            Selecione o arquivo
+          </div>
         </q-card-section>
+
         <q-card-section>
           <q-file
             ref="PickerFileMessage"
-            id="PickerFileMessage"
-            outlined
-            dense
-            rounded
-            use-chips
-            accept=".csv"
             v-model="file"
+            accept=".csv"
+            dense
             label="Arquivo de contatos"
+            outlined
+            rounded
             hint="Colunas: Nome; Numero"
+            id="PickerFileMessage"
+            use-chips
           >
             <template v-slot:prepend>
               <q-icon name="cloud_upload" />
             </template>
           </q-file>
-
         </q-card-section>
+
         <q-card-section class="row q-gutter-sm">
           <div class="col-12">
             <q-select
-              class="full-width"
-              outlined
-              dense
-              rounded
               v-model="tags"
-              multiple
-              label="Etiquetas"
               :options="etiquetas"
-              use-chips
-              option-value="id"
-              option-label="tag"
+              class="full-width"
+              dense
               emit-value
+              label="Etiquetas"
               map-options
+              option-label="tag"
+              option-value="id"
+              outlined
+              rounded
+              multiple
+              use-chips
             >
-              <template v-slot:option="{ itemProps, itemEvents, opt, selected, toggleOption }">
+              <template
+                v-slot:option="{
+                  itemProps,
+                  itemEvents,
+                  opt,
+                  selected,
+                  toggleOption
+                }"
+              >
                 <q-item
                   v-bind="itemProps"
                   v-on="itemEvents"
                 >
                   <q-item-section>
-                    <q-item-label v-html="opt.tag"></q-item-label>
+                    <q-item-label v-html="opt.tag" />
                   </q-item-section>
                   <q-item-section side>
                     <q-checkbox
@@ -229,23 +258,25 @@
                   </q-item-section>
                 </q-item>
               </template>
+
               <template v-slot:selected-item="{ opt }">
                 <q-chip
+                  class="q-ma-xs row col-12 text-body1"
+                  color="white"
                   dense
                   square
-                  color="white"
                   text-color="primary"
-                  class="q-ma-xs row col-12 text-body1"
                 >
                   <q-icon
                     :style="`color: ${opt.color}`"
+                    class="q-mr-sm"
                     name="mdi-pound-box-outline"
                     size="28px"
-                    class="q-mr-sm"
                   />
                   {{ opt.tag }}
                 </q-chip>
               </template>
+
               <template v-slot:no-option="{ itemProps, itemEvents }">
                 <q-item
                   v-bind="itemProps"
@@ -261,38 +292,36 @@
                   </q-item-section>
                 </q-item>
               </template>
-
             </q-select>
           </div>
+
           <div class="col-12">
             <q-select
-              outlined
-              dense
-              rounded
-              class="full-width"
               v-model="wallets"
-              multiple
               :max-values="1"
               :options="usuarios"
-              use-chips
-              label="Carteira"
-              option-value="id"
-              option-label="name"
+              class="full-width"
+              dense
               emit-value
+              label="Carteira"
               map-options
-            >
-            </q-select>
-
+              option-label="name"
+              option-value="id"
+              multiple
+              outlined
+              rounded
+              use-chips
+            />
           </div>
-
         </q-card-section>
+
         <q-card-actions align="right">
           <q-btn
             class="q-ml-md"
             color="negative"
             label="Cancelar"
-            v-close-popup
             rounded
+            v-close-popup
             @click="isImportCSV = false; modalImportarContatos = false"
           />
 
@@ -303,6 +332,7 @@
             rounded
             @click="handleImportCSV"
           />
+
           <q-btn
             class="q-ml-md"
             color="primary"
@@ -317,17 +347,26 @@
 </template>
 
 <script>
-const userId = +localStorage.getItem('userId')
+import { mapGetters } from 'vuex'
 import { CriarTicket } from 'src/service/tickets'
-import { ListarContatos, ImportarArquivoContato, DeletarContato, SyncronizarContatos, ExportarArquivoContato } from 'src/service/contatos'
-import ContatoModal from './ContatoModal'
+import {
+  ListarContatos,
+  ImportarArquivoContato,
+  DeletarContato,
+  SyncronizarContatos,
+  ExportarArquivoContato
+} from 'src/service/contatos'
 import { ListarUsuarios } from 'src/service/user'
 import { ListarEtiquetas } from 'src/service/etiquetas'
-import { mapGetters } from 'vuex'
+import ContatoModal from './ContatoModal'
+
+const userId = +localStorage.getItem('userId')
 
 export default {
   name: 'IndexContatos',
-  components: { ContatoModal },
+  components: {
+    ContatoModal
+  },
   userProfile: 'user',
   usuario: {},
   props: {
@@ -335,9 +374,6 @@ export default {
       type: Boolean,
       default: false
     }
-  },
-  computed: {
-    ...mapGetters(['whatsapps'])
   },
   data () {
     return {
@@ -364,7 +400,13 @@ export default {
       },
       loading: false,
       columns: [
-        { name: 'profilePicUrl', label: '', field: 'profilePicUrl', style: 'width: 50px', align: 'center' },
+        {
+          name: 'profilePicUrl',
+          label: '',
+          field: 'profilePicUrl',
+          style: 'width: 50px',
+          align: 'center'
+        },
         {
           name: 'name',
           label: 'Nome',
@@ -372,20 +414,25 @@ export default {
           align: 'left',
           style: 'width: 300px',
           format: (v, r) => {
-            if (r.number && r.name == r.number && r.pushname) {
+            if (r.number && r.name === r.number && r.pushname) {
               return r.pushname
             }
             return r.name
           }
         },
-        { name: 'number', label: 'WhatsApp', field: 'number', align: 'center', style: 'width: 300px' },
+        {
+          name: 'number',
+          label: 'WhatsApp',
+          field: 'number',
+          align: 'center',
+          style: 'width: 300px'
+        },
         {
           name: 'wallet',
           label: 'Carteira',
           field: 'wallet',
           align: 'center',
           style: 'width: 300px'
-          // format: v => v ? v.map(n => n.name)?.join(', ') : ''
         },
         {
           name: 'instagramPK',
@@ -393,9 +440,7 @@ export default {
           field: 'instagramPK',
           align: 'center',
           style: 'width: 300px',
-          format: (v, r) => {
-            return r.instagramPK ? r.pushname : ''
-          }
+          format: (v, r) => (r.instagramPK ? r.pushname : '')
         },
         {
           name: 'telegramId',
@@ -403,14 +448,33 @@ export default {
           field: 'telegramId',
           align: 'center',
           style: 'width: 300px',
-          format: (v, r) => {
-            return r.telegramId ? r.pushname : ''
-          }
+          format: (v, r) => (r.telegramId ? r.pushname : '')
         },
-        { name: 'email', label: 'Email', field: 'email', style: 'width: 500px', align: 'left' },
-        { name: 'acoes', label: 'Ações', field: 'acoes', align: 'center' }
+        {
+          name: 'email',
+          label: 'Email',
+          field: 'email',
+          style: 'width: 500px',
+          align: 'left'
+        },
+        {
+          name: 'acoes',
+          label: 'Ações',
+          field: 'acoes',
+          align: 'center'
+        }
       ]
     }
+  },
+  computed: {
+    ...mapGetters(['whatsapps'])
+  },
+  mounted () {
+    this.usuario = JSON.parse(localStorage.getItem('usuario'))
+    this.userProfile = localStorage.getItem('profile')
+    this.listarContatos()
+    this.listarUsuarios()
+    this.listarEtiquetas()
   },
   methods: {
     downloadModelCsv () {
@@ -492,8 +556,7 @@ export default {
           newContacts.push(contact)
         }
       })
-      const contactsObj = [...this.contacts, ...newContacts]
-      this.contacts = contactsObj
+      this.contacts = [...this.contacts, ...newContacts]
     },
     UPDATE_CONTACTS (contact) {
       const newContacts = [...this.contacts]
@@ -529,8 +592,12 @@ export default {
       this.pagination.lastIndex = this.contacts.length - 1
       this.pagination.rowsNumber = data.count
     },
-    onScroll ({ to, ref, ...all }) {
-      if (this.loading !== true && this.params.hasMore === true && to === this.pagination.lastIndex) {
+    onScroll ({ to }) {
+      if (
+        this.loading !== true &&
+        this.params.hasMore === true &&
+        to === this.pagination.lastIndex
+      ) {
         this.loading = true
         this.params.pageNumber++
         this.listarContatos()
@@ -553,7 +620,6 @@ export default {
         options: {
           type: 'radio',
           model: channelId,
-          // inline: true
           isValid: v => !!v,
           items: itens
         },
@@ -577,7 +643,7 @@ export default {
           const { data: ticket } = await CriarTicket({
             contactId: contact.id,
             isActiveDemand: true,
-            userId: userId,
+            userId,
             channel,
             channelId,
             status: 'open'
@@ -603,7 +669,11 @@ export default {
               const rawErr = error?.data?.error
               ticketAtual = typeof rawErr === 'string' ? JSON.parse(rawErr) : rawErr
             } catch (e) {
-              console.error('contatos Index parse error ticketAtual:', e, error?.data?.error)
+              console.error(
+                'contatos Index parse error ticketAtual:',
+                e,
+                error?.data?.error
+              )
               ticketAtual = null
             }
             this.abrirAtendimentoExistente(contact, ticketAtual)
@@ -621,7 +691,6 @@ export default {
     deleteContact (contactId) {
       this.$q.dialog({
         title: 'Atenção!! Deseja realmente deletar o contato? ',
-        // message: 'Mensagens antigas não serão apagadas no whatsapp.',
         cancel: {
           label: 'Não',
           color: 'primary',
@@ -638,7 +707,7 @@ export default {
       }).onOk(() => {
         this.loading = true
         DeletarContato(contactId)
-          .then(res => {
+          .then(() => {
             this.DELETE_CONTACT(contactId)
             this.$q.notify({
               type: 'positive',
@@ -660,11 +729,18 @@ export default {
       })
     },
     abrirChatContato (ticket) {
-      // caso esteja em um tamanho mobile, fechar a drawer dos contatos
       if (this.$q.screen.lt.md && ticket.status !== 'pending') {
         this.$root.$emit('infor-cabecalo-chat:acao-menu')
       }
-      if (!(ticket.status !== 'pending' && (ticket.id !== this.$store.getters.ticketFocado.id || this.$route.name !== 'chat'))) return
+      if (
+        !(
+          ticket.status !== 'pending' &&
+          (ticket.id !== this.$store.getters.ticketFocado.id ||
+            this.$route.name !== 'chat')
+        )
+      ) {
+        return
+      }
       this.$store.commit('SET_HAS_MORE', true)
       this.$store.dispatch('AbrirChatMensagens', ticket)
     },
@@ -735,45 +811,41 @@ export default {
         })
       } catch (error) {
         console.error(error)
-        this.$notificarErro('Ocorreu um erro ao sincronizar os contatos', error)
+        this.$notificarErro(
+          'Ocorreu um erro ao sincronizar os contatos',
+          error
+        )
         this.loading = true
       }
       this.loading = true
     }
-
-  },
-  mounted () {
-    this.usuario = JSON.parse(localStorage.getItem('usuario'))
-    this.userProfile = localStorage.getItem('profile')
-    this.listarContatos()
-    this.listarUsuarios()
-    this.listarEtiquetas()
   }
 }
 </script>
 
-<style lang="sass" >
+<style lang="sass">
 .my-sticky-dynamic
   /* height or max-height is important */
   height: 85vh
 
   .q-table__top,
   .q-table__bottom,
-  thead tr:first-child th /* bg color is important for th; just specify one */
+  thead tr:first-child th
     background-color: #fff
 
   thead tr th
     position: sticky
     z-index: 1
-  /* this will be the loading indicator */
+
   thead tr:last-child th
-    /* height of all previous header rows */
     top: 63px
+
   thead tr:first-child th
     top: 0
 
 .heightChat
   height: calc(100vh - 0px)
+
   .q-table__top
     padding: 8px
 

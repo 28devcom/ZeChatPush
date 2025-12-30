@@ -1,0 +1,56 @@
+{
+  "parserOptions": {
+    "parser": "babel-eslint",
+    "ecmaVersion": 2018,
+    "sourceType": "module"
+  },
+  "env": {
+    "browser": true,
+    "node": true
+  },
+  "extends": [
+    "eslint:recommended",
+    "plugin:vue/essential",
+    "plugin:vue/strongly-recommended",
+    "plugin:vue/recommended",
+    "standard"
+  ],
+  "plugins": [
+    "vue",
+    "import",
+    "node",
+    "promise",
+    "standard"
+  ],
+  "rules": {
+    "vue/attribute-hyphenation": "off",
+    "vue/attributes-order": "off",
+    "vue/max-attributes-per-line": ["warn", {
+      "singleline": 5,
+      "multiline": 1
+    }],
+    "vue/no-bare-strings-in-template": "off",
+    "vue/no-v-html": "off",
+    "generator-star-spacing": "off",
+    "arrow-parens": "off",
+    "one-var": "off",
+    "eqeqeq": 0,
+    "camelcase": "off",
+    "import/first": "error",
+    "import/named": "error",
+    "import/default": "error",
+    "import/export": "error",
+    "import/extensions": "off",
+    "import/no-unresolved": "off",
+    "import/no-extraneous-dependencies": "off",
+    "prefer-promise-reject-errors": "off",
+    "vue/no-use-v-if-with-v-for": [
+      "error",
+      {
+        "allowUsingIterationVar": true
+      }
+    ],
+    "no-console": 0,
+    "no-debugger": "off"
+  }
+}

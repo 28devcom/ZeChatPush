@@ -10,7 +10,9 @@
       class="q-pa-lg"
     >
       <q-card-section>
-        <div class="text-h6">{{ autoRespostaEdicao.id ? 'Editar': 'Criar' }} Auto Resposta</div>
+        <div class="text-h6">
+          {{ autoRespostaEdicao.id ? 'Editar' : 'Criar' }} Auto Resposta
+        </div>
       </q-card-section>
       <q-card-section>
         <q-input
@@ -65,12 +67,11 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
-
 </template>
 
 <script>
-const userId = +localStorage.getItem('userId')
 import { CriarAutoResposta, EditarAutoResposta } from 'src/service/autoResposta'
+const userId = +localStorage.getItem('userId')
 export default {
   name: 'ModalAutoResposta',
   props: {

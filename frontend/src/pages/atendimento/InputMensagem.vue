@@ -1,7 +1,6 @@
 <template>
   <div>
     <template v-if="ticketFocado.status != 'pending'">
-
       <div
         class="row absolute-full fit col-12"
         ref="menuFast"
@@ -29,8 +28,12 @@
           >
             <q-item>
               <q-item-section>
-                <q-item-label class="text-negative text-bold">Ops... Nada por aqui!</q-item-label>
-                <q-item-label caption>Cadastre suas mensagens na administração de sistema.</q-item-label>
+                <q-item-label class="text-negative text-bold">
+                  Ops... Nada por aqui!
+                </q-item-label>
+                <q-item-label caption>
+                  Cadastre suas mensagens na administração de sistema.
+                </q-item-label>
               </q-item-section>
             </q-item>
           </q-list>
@@ -49,11 +52,15 @@
               @click="mensagemRapidaSelecionada(resposta.message)"
             >
               <q-item-section>
-                <q-item-label class="text-bold"> {{ resposta.key }} </q-item-label>
+                <q-item-label class="text-bold">
+                  {{ resposta.key }}
+                </q-item-label>
                 <q-item-label
                   caption
                   lines="2"
-                > {{ resposta.message }} </q-item-label>
+                >
+                  {{ resposta.message }}
+                </q-item-label>
               </q-item-section>
               <q-tooltip content-class="bg-padrao text-grey-9 text-bold">
                 {{ resposta.message }}
@@ -67,7 +74,6 @@
         style="min-height: 80px"
         class="row q-pb-md q-pt-sm bg-white justify-start items-center text-grey-9 relative-position"
       >
-
         <div
           class="row col-12 q-pa-sm"
           v-if="isScheduleDate"
@@ -325,7 +331,6 @@
                 class="bg-padrao btn-rounded q-mx-xs"
               />
             </div>
-
           </div>
         </template>
 
@@ -340,7 +345,8 @@
             class="q-pa-md"
           >
             <q-card-section>
-              <div class="text-h6">{{ urlMediaPreview.title }}
+              <div class="text-h6">
+                {{ urlMediaPreview.title }}
                 <q-btn
                   class="float-right"
                   icon="close"
@@ -390,7 +396,6 @@
           label="Iniciar o atendimento"
           @click="iniciarAtendimento(ticketFocado)"
         />
-
       </div>
     </template>
     <!-- <p
@@ -410,14 +415,18 @@ import { VEmojiPicker } from 'v-emoji-picker'
 import { mapGetters } from 'vuex'
 import RecordingTimer from './RecordingTimer'
 import MicRecorder from 'mic-recorder-to-mp3'
+import mixinAtualizarStatusTicket from './mixinAtualizarStatusTicket'
 const Mp3Recorder = new MicRecorder({
   bitRate: 128,
   encodeAfterRecord: true
 })
-import mixinAtualizarStatusTicket from './mixinAtualizarStatusTicket'
 
 export default {
   name: 'InputMensagem',
+  components: {
+    VEmojiPicker,
+    RecordingTimer
+  },
   mixins: [mixinAtualizarStatusTicket, mixinCommon],
   props: {
     replyingMessage: {
@@ -432,10 +441,6 @@ export default {
       type: Array,
       default: () => []
     }
-  },
-  components: {
-    VEmojiPicker,
-    RecordingTimer
   },
   data () {
     return {
@@ -470,6 +475,21 @@ export default {
       return !search ? this.mensagensRapidas : this.mensagensRapidas.filter(r => r.key.toLowerCase().indexOf(search) !== -1)
       // return this.mensagensRapidas
     }
+  },
+  mounted () {
+    this.$root.$on('mensagem-chat:focar-input-mensagem', () => this.$refs.inputEnvioMensagem.focus())
+    const self = this
+    window.addEventListener('paste', self.handleInputPaste)
+    if (![null, undefined].includes(LocalStorage.getItem('sign'))) {
+      this.handleSign(LocalStorage.getItem('sign'))
+    }
+  },
+  beforeDestroy () {
+    const self = this
+    window.removeEventListener('paste', self.handleInputPaste)
+  },
+  destroyed () {
+    this.$root.$off('mensagem-chat:focar-input-mensagem')
   },
   methods: {
     openFilePreview (event) {
@@ -765,21 +785,6 @@ export default {
       this.sign = state
       LocalStorage.set('sign', this.sign)
     }
-  },
-  mounted () {
-    this.$root.$on('mensagem-chat:focar-input-mensagem', () => this.$refs.inputEnvioMensagem.focus())
-    const self = this
-    window.addEventListener('paste', self.handleInputPaste)
-    if (![null, undefined].includes(LocalStorage.getItem('sign'))) {
-      this.handleSign(LocalStorage.getItem('sign'))
-    }
-  },
-  beforeDestroy () {
-    const self = this
-    window.removeEventListener('paste', self.handleInputPaste)
-  },
-  destroyed () {
-    this.$root.$off('mensagem-chat:focar-input-mensagem')
   }
 }
 </script>

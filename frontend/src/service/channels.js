@@ -20,33 +20,33 @@ export function AdminListarChannels (whatsAppId) {
 
 /**
  * Inicia uma sessão WhatsApp
- * Endpoint: POST /api/whatsapp-sessions/whatsappsession/:whatsappId
+ * Endpoint: POST /api/whatsapp-sessions/:whatsappId
  */
 export function StartWhatsappSession (whatsAppId) {
   return request({
-    url: `/whatsapp-sessions/whatsappsession/${whatsAppId}`,
+    url: `/whatsapp-sessions/${whatsAppId}`,
     method: 'post'
   })
 }
 
 /**
  * Deleta uma sessão WhatsApp
- * Endpoint: DELETE /api/whatsapp-sessions/whatsappsession/:whatsappId
+ * Endpoint: DELETE /api/whatsapp-sessions/:whatsappId
  */
 export function DeleteWhatsappSession (whatsAppId) {
   return request({
-    url: `/whatsapp-sessions/whatsappsession/${whatsAppId}`,
+    url: `/whatsapp-sessions/${whatsAppId}`,
     method: 'delete'
   })
 }
 
 /**
  * Solicita novo QR Code para sessão WhatsApp
- * Endpoint: PUT /api/whatsapp-sessions/whatsappsession/:whatsappId
+ * Endpoint: PUT /api/whatsapp-sessions/:whatsappId
  */
 export function RequestNewQrCode (whatsAppId) {
   return request({
-    url: `/whatsapp-sessions/whatsappsession/${whatsAppId}`,
+    url: `/whatsapp-sessions/${whatsAppId}`,
     method: 'put'
   })
 }

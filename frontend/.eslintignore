@@ -6,3 +6,7 @@
 /node_modules
 
 /src/components/ccFlowBuilder/jsplumb.js
+/src/components/ccFlowBuilder/flowBuilder.vue
+/src/components/ccFlowBuilder/flowBuilder.js
+/src/components/ccFlowBuilder/flowBuilder.css
+/src/components/ccFlowBuilder/help.vue

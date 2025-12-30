@@ -19,6 +19,10 @@ import {
   SessionStatus
 } from "../interfaces/IChannelProvider";
 import { logger } from "../utils/logger";
+import {
+  mapStatusToCanonical,
+  ChannelStatus
+} from "../utils/channelStatus";
 
 class WhatsAppProvider implements IChannelProvider {
   private static instance: WhatsAppProvider;
@@ -122,7 +126,9 @@ class WhatsAppProvider implements IChannelProvider {
   }
 
   private buildInstanceName(config: SessionConfig): string {
-    const desired = config.metadata?.sessionId || config.metadata?.whatsappId || config.name;
+    // ✅ CORRIGIDO: Prioriza config.name (nome do canal) em vez de metadata.whatsappId (ID numérico)
+    // Isso garante que o canal "MARK01" crie a instância "MARK01" e não "1" ou "8"
+    const desired = config.name || config.metadata?.sessionId || config.metadata?.whatsappId;
     return String(desired ?? `${config.tenantId}-${Date.now()}`);
   }
 
@@ -287,12 +293,13 @@ class WhatsAppProvider implements IChannelProvider {
       const state = (data.state || data.connectionStatus || "").toString().toLowerCase();
       const hasQr = Boolean(data.qrCode || data.qrcode || data.qr);
 
-      const status: Session["status"] =
-        state === "open" || state === "connected"
-          ? "connected"
-          : hasQr
-          ? "qr_code"
-          : "connecting";
+      // ✅ CORRIGIDO: Usa mapeamento canônico de status
+      // O frontend entende: DISCONNECTED, CONNECTING, QRCODE, CONNECTED
+      const status = mapStatusToCanonical("evolution", state, hasQr);
+
+      logger.info(
+        `✅ Evolution instance "${instanceKey}" status: ${state} -> ${status}, hasQR: ${hasQr}`
+      );
 
       return {
         sessionId: instanceKey,
@@ -320,9 +327,12 @@ class WhatsAppProvider implements IChannelProvider {
       sessionId: desiredSessionId ? String(desiredSessionId) : undefined
     });
 
+    // ✅ CORRIGIDO: Usa mapeamento canônico
+    const status = mapStatusToCanonical("gateway", resp.data.status);
+
     return {
       sessionId: resp.data.sessionId,
-      status: resp.data.status,
+      status,
       qrCode: resp.data.qrCode,
       phoneNumber: resp.data.phoneNumber,
       error: resp.data.error
@@ -332,7 +342,34 @@ class WhatsAppProvider implements IChannelProvider {
   async deleteSession(sessionId: string): Promise<void> {
     if (this.isEvolutionMode) {
       logger.info(`WhatsAppProvider.deleteSession (evolution): ${sessionId}`);
-      await this.httpEvolution!.delete(`/manager/instances/${encodeURIComponent(sessionId)}`);
+      try {
+        // ✅ CORRIGIDO: Tenta desconectar primeiro (mais seguro que deletar)
+        try {
+          await this.httpEvolution!.post(
+            `/manager/instances/${encodeURIComponent(sessionId)}/disconnect`
+          );
+          logger.info(`✅ Evolution instance "${sessionId}" desconectada`);
+        } catch {
+          // Se desconectar falhar (404, etc), tenta deletar
+          logger.warn(`⚠️ Desconectar falhou, tentando deletar instância "${sessionId}"`);
+        }
+
+        // Deleta a instância (limpa tudo)
+        await this.httpEvolution!.delete(
+          `/manager/instances/${encodeURIComponent(sessionId)}`
+        );
+        logger.info(`✅ Evolution instance "${sessionId}" deletada`);
+      } catch (err: any) {
+        // Se for 404, ignora (instância já não existe)
+        if (err?.response?.status === 404) {
+          logger.warn(`⚠️ Evolution instance "${sessionId}" não existe (404)`);
+        } else {
+          logger.error(
+            `WhatsAppProvider.deleteSession (evolution) error: ${err instanceof Error ? err.message : String(err)}`
+          );
+          throw err;
+        }
+      }
       return;
     }
 
@@ -348,8 +385,11 @@ class WhatsAppProvider implements IChannelProvider {
       );
       const data = resp.data || {};
       const state = (data.state || data.connectionStatus || "").toString().toLowerCase();
-      const status: SessionStatus["status"] =
-        state === "open" || state === "connected" ? "connected" : "connecting";
+      const hasQr = Boolean(data.qrCode || data.qrcode || data.qr);
+
+      // ✅ CORRIGIDO: Usa mapeamento canônico
+      const status = mapStatusToCanonical("evolution", state, hasQr);
+
       return {
         sessionId,
         status,
@@ -361,9 +401,13 @@ class WhatsAppProvider implements IChannelProvider {
     const resp = await this.httpGateway!.get(
       `/api/sessions/${encodeURIComponent(sessionId)}/status`
     );
+
+    // ✅ CORRIGIDO: Usa mapeamento canônico
+    const status = mapStatusToCanonical("gateway", resp.data.status);
+
     return {
       sessionId: resp.data.sessionId,
-      status: resp.data.status,
+      status,
       phoneNumber: resp.data.phoneNumber
     };
   }
@@ -498,10 +542,57 @@ class WhatsAppProvider implements IChannelProvider {
       logger.info("WhatsAppProvider.setInstanceWebhook no-op (gateway mode)");
       return;
     }
+    // ✅ CORRIGIDO: Adiciona campo "enabled" obrigatório da Evolution API
+    const webhookConfig = {
+      enabled: true,  // ← Campo obrigatório!
+      ...config
+    };
     await this.httpEvolution!.post(
       `/webhook/set/${encodeURIComponent(instanceName)}`,
-      { webhook: config }
+      { webhook: webhookConfig }
     );
+  }
+
+  /**
+   * Obtém QR Code da instância via Evolution API
+   * Endpoint: GET /instance/connect/{instance}
+   */
+  public async getQrCode(instanceName: string): Promise<{ base64?: string; code?: string }> {
+    if (!this.isEvolutionMode) {
+      throw new Error("QR Code não disponível em modo gateway");
+    }
+    const response = await this.httpEvolution!.get(
+      `/instance/connect/${encodeURIComponent(instanceName)}`
+    );
+    return response.data || {};
+  }
+
+  /**
+   * Obtém estado da conexão da instância
+   * Endpoint: GET /instance/connectionState/{instance}
+   */
+  public async getConnectionState(instanceName: string): Promise<any> {
+    if (!this.isEvolutionMode) {
+      throw new Error("Connection state não disponível em modo gateway");
+    }
+    const response = await this.httpEvolution!.get(
+      `/instance/connectionState/${encodeURIComponent(instanceName)}`
+    );
+    return response.data || {};
+  }
+
+  /**
+   * Reinicia instância via Evolution API
+   * Endpoint: POST /instance/restart/{instance}
+   */
+  public async restartInstanceEvolution(instanceName: string): Promise<{ base64?: string; code?: string }> {
+    if (!this.isEvolutionMode) {
+      throw new Error("Restart não disponível em modo gateway");
+    }
+    const response = await this.httpEvolution!.post(
+      `/instance/restart/${encodeURIComponent(instanceName)}`
+    );
+    return response.data || {};
   }
 
   public async restartInstance(instanceName: string): Promise<void> {

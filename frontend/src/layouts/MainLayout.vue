@@ -1,6 +1,5 @@
 <template>
   <q-layout view="hHh Lpr lFf">
-
     <q-header
       class="bg-white text-grey-8 q-py-xs "
       height-hint="58"
@@ -11,20 +10,20 @@
           flat
           dense
           round
-          @click="leftDrawerOpen = !leftDrawerOpen"
-          aria-label="Menu"
           icon="menu"
+          aria-label="Menu"
+          @click="leftDrawerOpen = !leftDrawerOpen"
         >
           <q-tooltip>Menu</q-tooltip>
         </q-btn>
 
         <q-btn
+          v-if="$q.screen.gt.xs"
           flat
           no-caps
           no-wrap
           dense
           class="q-ml-sm"
-          v-if="$q.screen.gt.xs"
         >
           <q-img
             src="/logo_28web.png"
@@ -36,92 +35,95 @@
         <q-space />
 
         <div class="q-gutter-sm row items-center no-wrap">
-        <div v-if="userProfile === 'admin' || userProfile === 'user'">
-          <q-btn
-            round
-            dense
-            flat
-            color="grey-8"
-            icon="notifications"
-          >
-            <q-badge
-              color="red"
-              text-color="white"
-              floating
-              v-if="(parseInt(notifications.count) + parseInt(notifications_p.count)) > 0"
+          <div v-if="userProfile === 'admin' || userProfile === 'user'">
+            <q-btn
+              round
+              dense
+              flat
+              color="grey-8"
+              icon="notifications"
             >
-              {{ parseInt(notifications.count) + parseInt(notifications_p.count) }}
-            </q-badge>
-            <q-menu>
-              <q-list style="min-width: 300px">
-
-                <q-item v-if="(parseInt(notifications.count) + parseInt(notifications_p.count)) == 0">
-                  <q-item-section style="cursor: pointer;">
-                    Nada de novo por aqui!
-                  </q-item-section>
-                </q-item>
-                <q-item v-if="parseInt(notifications_p.count) > 0">
-                  <q-item-section
-                    avatar
-                    @click="() => $router.push({ name: 'atendimento' })"
-                    style="cursor: pointer;"
-                  >
-                    <q-avatar
-                      style="width: 60px; height: 60px"
-                      color="blue"
-                      text-color="white"
+              <q-badge
+                v-if="(parseInt(notifications.count) + parseInt(notifications_p.count)) > 0"
+                color="red"
+                text-color="white"
+                floating
+              >
+                {{ parseInt(notifications.count) + parseInt(notifications_p.count) }}
+              </q-badge>
+              <q-menu>
+                <q-list style="min-width: 300px">
+                  <q-item v-if="(parseInt(notifications.count) + parseInt(notifications_p.count)) == 0">
+                    <q-item-section style="cursor: pointer;">
+                      Nada de novo por aqui!
+                    </q-item-section>
+                  </q-item>
+                  <q-item v-if="parseInt(notifications_p.count) > 0">
+                    <q-item-section
+                      avatar
+                      style="cursor: pointer;"
+                      @click="() => $router.push({ name: 'atendimento' })"
                     >
-                      {{ notifications_p.count }}
-                    </q-avatar>
-                  </q-item-section>
-                  <q-item-section
-                    @click="() => $router.push({ name: 'atendimento' })"
-                    style="cursor: pointer;"
+                      <q-avatar
+                        style="width: 60px; height: 60px"
+                        color="blue"
+                        text-color="white"
+                      >
+                        {{ notifications_p.count }}
+                      </q-avatar>
+                    </q-item-section>
+                    <q-item-section
+                      style="cursor: pointer;"
+                      @click="() => $router.push({ name: 'atendimento' })"
+                    >
+                      Clientes pendentes na fila
+                    </q-item-section>
+                  </q-item>
+                  <q-item
+                    v-for="ticket in notifications.tickets"
+                    :key="ticket.id"
+                    style="border-bottom: 1px solid #ddd; margin: 5px;"
                   >
-                    Clientes pendentes na fila
-                  </q-item-section>
-                </q-item>
-                <q-item
-                  v-for="ticket in notifications.tickets"
-                  :key="ticket.id"
-                  style="border-bottom: 1px solid #ddd; margin: 5px;"
-                >
-                  <q-item-section
-                    avatar
-                    @click="abrirAtendimentoExistente(ticket.name, ticket)"
-                    style="cursor: pointer;"
-                  >
-                    <q-avatar style="width: 60px; height: 60px">
-                      <img :src="ticket.profilePicUrl">
-                    </q-avatar>
-                  </q-item-section>
-                  <q-item-section
-                    @click="abrirAtendimentoExistente(ticket.name, ticket)"
-                    style="cursor: pointer;"
-                  >
-                    <q-list>
-                      <q-item style="text-align:center; font-size: 17px; font-weight: bold; min-height: 0">{{ ticket.name
-                      }}</q-item>
-                      <q-item style="min-height: 0; padding-top: 0"><b>Mensagem: </b> {{ ticket.lastMessage }}</q-item>
-                    </q-list>
-                  </q-item-section>
-                </q-item>
-              </q-list>
-            </q-menu>
-            <q-tooltip>Notificações</q-tooltip>
-          </q-btn>
-          <q-avatar
-            :color="usuario.status === 'offline' ? 'negative' : 'positive'"
-            text-color="white"
-            size="25px"
-            :icon="usuario.status === 'offline' ? 'mdi-account-off' : 'mdi-account-check'"
-            rounded
-            class="q-ml-lg"
-          >
-            <q-tooltip>
-              {{ usuario.status === 'offline' ? 'Usuário Offiline' : 'Usuário Online' }}
-            </q-tooltip>
-          </q-avatar>
+                    <q-item-section
+                      avatar
+                      style="cursor: pointer;"
+                      @click="abrirAtendimentoExistente(ticket.name, ticket)"
+                    >
+                      <q-avatar style="width: 60px; height: 60px">
+                        <img :src="ticket.profilePicUrl">
+                      </q-avatar>
+                    </q-item-section>
+                    <q-item-section
+                      style="cursor: pointer;"
+                      @click="abrirAtendimentoExistente(ticket.name, ticket)"
+                    >
+                      <q-list>
+                        <q-item style="text-align:center; font-size: 17px; font-weight: bold; min-height: 0">
+                          {{ ticket.name
+                          }}
+                        </q-item>
+                        <q-item style="min-height: 0; padding-top: 0">
+                          <b>Mensagem: </b> {{ ticket.lastMessage }}
+                        </q-item>
+                      </q-list>
+                    </q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+              <q-tooltip>Notificações</q-tooltip>
+            </q-btn>
+            <q-avatar
+              :color="usuario.status === 'offline' ? 'negative' : 'positive'"
+              text-color="white"
+              size="25px"
+              :icon="usuario.status === 'offline' ? 'mdi-account-off' : 'mdi-account-check'"
+              rounded
+              class="q-ml-lg"
+            >
+              <q-tooltip>
+                {{ usuario.status === 'offline' ? 'Usuário Offiline' : 'Usuário Online' }}
+              </q-tooltip>
+            </q-avatar>
           </div>
           <q-btn
             round
@@ -133,22 +135,24 @@
             </q-avatar>
             <q-menu>
               <q-list style="min-width: 100px">
-                <q-item-label header> Olá! <b> {{ username }} </b> </q-item-label>
+                <q-item-label header>
+                  Olá! <b> {{ username }} </b>
+                </q-item-label>
 
                 <cStatusUsuario
-                  @update:usuario="atualizarUsuario"
                   :usuario="usuario"
+                  @update:usuario="atualizarUsuario"
                 />
                 <q-item
-                  clickable
                   v-close-popup
+                  clickable
                   @click="abrirModalUsuario"
                 >
                   <q-item-section>Perfil</q-item-section>
                 </q-item>
                 <q-item
-                  clickable
                   v-close-popup
+                  clickable
                   @click="efetuarLogout"
                 >
                   <q-item-section>Sair</q-item-section>
@@ -159,7 +163,6 @@
                     <cSystemVersion />
                   </q-item-section>
                 </q-item>
-
               </q-list>
             </q-menu>
 
@@ -174,22 +177,26 @@
       show-if-above
       bordered
       :mini="miniState"
-      @mouseover="miniState = false"
-      @mouseout="miniState = true"
       mini-to-overlay
       content-class="bg-white text-grey-9"
+      @mouseover="miniState = false"
+      @mouseout="miniState = true"
     >
       <q-scroll-area class="fit">
         <q-list
-          padding
           :key="userProfile"
+          padding
         >
           <div v-if="userProfile === 'admin' || userProfile === 'user'">
-          <EssentialLink v-for="item in menuData" :key="item.title" v-bind="item"/>
+            <EssentialLink
+              v-for="item in menuData"
+              :key="item.title"
+              v-bind="item"
+            />
           </div>
           <div v-if="userProfile === 'admin'">
             <q-separator spaced />
-            <div class="q-mb-lg"></div>
+            <div class="q-mb-lg" />
             <template v-for="item in menuDataAdmin">
               <EssentialLink
                 v-if="exibirMenuBeta(item)"
@@ -200,14 +207,15 @@
           </div>
           <div v-if="userProfile === 'super'">
             <!-- <q-separator spaced /> -->
-            <div class="q-mb-lg"></div>
+            <div class="q-mb-lg" />
             <template v-for="item in menuDataSuper">
-              <EssentialLink v-if="exibirMenuBeta(item)"
+              <EssentialLink
+                v-if="exibirMenuBeta(item)"
                 :key="item.title"
-                v-bind="item" />
+                v-bind="item"
+              />
             </template>
           </div>
-
         </q-list>
       </q-scroll-area>
       <div
@@ -239,16 +247,19 @@
         <router-view />
       </q-page>
     </q-page-container>
-    <audio ref="audioNotification" v-if="userProfile === 'admin' || userProfile === 'user'">
+    <audio
+      v-if="userProfile === 'admin' || userProfile === 'user'"
+      ref="audioNotification"
+    >
       <source
         :src="alertSound"
         type="audio/mp3"
       >
     </audio>
     <ModalUsuario
-      :isProfile="true"
-      :modalUsuario.sync="modalUsuario"
-      :usuarioEdicao.sync="usuario"
+      :is-profile="true"
+      :modal-usuario.sync="modalUsuario"
+      :usuario-edicao.sync="usuario"
     />
   </q-layout>
 </template>
@@ -260,14 +271,15 @@ import EssentialLink from 'components/EssentialLink.vue'
 import socketInitial from './socketInitial'
 import alertSound from 'src/assets/sound.mp3'
 import { format } from 'date-fns'
-const username = localStorage.getItem('username')
-import ModalUsuario from 'src/pages/usuarios/ModalUsuario'
 import { mapGetters } from 'vuex'
 import { ListarConfiguracoes } from 'src/service/configuracoes'
 import { RealizarLogout } from 'src/service/login'
 import cStatusUsuario from '../components/cStatusUsuario.vue'
 import { socketIO } from 'src/utils/socket'
 import { ConsultarTickets } from 'src/service/tickets'
+import ModalUsuario from 'src/pages/usuarios/ModalUsuario'
+
+const username = localStorage.getItem('username')
 
 const socket = socketIO()
 
@@ -434,8 +446,8 @@ const superMenu = [
 
 export default {
   name: 'MainLayout',
-  mixins: [socketInitial],
   components: { EssentialLink, ModalUsuario, cStatusUsuario, cSystemVersion },
+  mixins: [socketInitial],
   data () {
     return {
       username,
@@ -485,6 +497,27 @@ export default {
       }
       return objMenu
     }
+  },
+  async mounted () {
+    this.atualizarUsuario()
+    await this.listarWhatsapps()
+    await this.listarConfiguracoes()
+    await this.consultarTickets()
+    if (!('Notification' in window)) {
+      Notification.requestPermission()
+    }
+    try {
+      const raw = localStorage.getItem('usuario')
+      this.usuario = typeof raw === 'string' ? JSON.parse(raw) : raw
+    } catch (e) {
+      console.error('MainLayout mounted parse error usuario:', e, localStorage.getItem('usuario'))
+      this.usuario = null
+    }
+    this.userProfile = localStorage.getItem('profile')
+    await this.conectarSocket(this.usuario)
+  },
+  beforeDestroy () {
+    socket.disconnect()
   },
   methods: {
     exibirMenuBeta (itemMenu) {
@@ -642,28 +675,6 @@ export default {
         }
       })
     }
-  },
-  async mounted () {
-    this.atualizarUsuario()
-    await this.listarWhatsapps()
-    await this.listarConfiguracoes()
-    await this.consultarTickets()
-    if (!('Notification' in window)) {
-    } else {
-      Notification.requestPermission()
-    }
-    try {
-      const raw = localStorage.getItem('usuario')
-      this.usuario = typeof raw === 'string' ? JSON.parse(raw) : raw
-    } catch (e) {
-      console.error('MainLayout mounted parse error usuario:', e, localStorage.getItem('usuario'))
-      this.usuario = null
-    }
-    this.userProfile = localStorage.getItem('profile')
-    await this.conectarSocket(this.usuario)
-  },
-  destroyed () {
-    socket.disconnect()
   }
 }
 </script>

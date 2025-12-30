@@ -11,7 +11,9 @@
       class="q-pa-lg"
     >
       <q-card-section>
-        <div class="text-h6">{{ acaoEtapaEdicao.id ? 'Editar': 'Criar' }} Ação Etapa</div>
+        <div class="text-h6">
+          {{ acaoEtapaEdicao.id ? 'Editar': 'Criar' }} Ação Etapa
+        </div>
       </q-card-section>
       <q-card-section>
         <div class="row">
@@ -149,14 +151,13 @@
       </q-card-actions>
     </q-card>
   </q-dialog>
-
 </template>
 
 <script>
-const userId = +localStorage.getItem('userId')
 import { CriarAcaoEtapa, EditarAcaoEtapa } from 'src/service/autoResposta'
 // @ts-ignore
 import { VEmojiPicker } from 'v-emoji-picker'
+const userId = +localStorage.getItem('userId')
 
 export default {
   name: 'ModalAcaoEtapa',

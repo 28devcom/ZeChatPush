@@ -314,14 +314,29 @@ services:
 
   # Evolution API (rodando em paralelo)
   evolution-api:
-    image: atendai/evolution-api:latest
+    image: evoapicloud/evolution-api:v2.3.6
     container_name: evolution-api
     restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
       - SERVER_URL=http://evolution-api:8080
-      - CONFIG_SESSION_PHONE_VERSION=2.3000.1031504170
+      - CONFIG_SESSION_PHONE_VERSION=2.3000.1031523117
+      - CONFIG_SESSION_PHONE_CLIENT=ubuntu
+      - CONFIG_SESSION_PHONE_NAME=Chrome
+      - CONFIG_SESSION_PHONE_OS=Linux
+      - CONFIG_SESSION_PHONE_BROWSER=Chrome
+      - CONFIG_SESSION_PHONE_PLATFORM=Linux
+      - CONFIG_SESSION_PHONE_PUSHNAME=28web
+      - CONFIG_SESSION_PHONE_MODEL=Linux
+      - CONFIG_SESSION_PHONE_MANUFACTURER=Linux
+      - CONFIG_SESSION_PHONE_VERSION_OS=Linux
+      - CONFIG_SESSION_PHONE_VERSION_APP=2.3000.1031523117
+      - CONFIG_SESSION_PHONE_VERSION_WEB=2.3000.1031523117
+      - CONFIG_SESSION_PHONE_VERSION_LIB_WEB=2.3000.1031523117
+      - CONFIG_SESSION_PHONE_VERSION_MANUFACTURER=Linux
+      - CONFIG_SESSION_PHONE_VERSION_PUSHNAME=28web
+      - CONFIG_SESSION_PHONE_VERSION_MODEL=Linux
       - AUTHENTICATION_API_KEY=${EVOLUTION_API_KEY}
       - DATABASE_ENABLED=true
       - DATABASE_PROVIDER=postgresql

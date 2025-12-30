@@ -3,6 +3,10 @@ import { logger } from "../utils/logger";
 import Whatsapp from "../models/Whatsapp";
 import Queue from "../libs/Queue";
 import { getIO } from "../libs/socket";
+import {
+  mapStatusToCanonical,
+  ChannelStatus
+} from "../utils/channelStatus";
 
 /**
  * EvolutionWebhookController
@@ -44,6 +48,18 @@ class EvolutionWebhookController {
           await EvolutionWebhookController.handleMessageUpdate(sessionId, data);
           break;
         }
+        // ✅ NOVO: Mensagens editadas
+        case "MESSAGES_EDITED":
+        case "messages.edited": {
+          await EvolutionWebhookController.handleMessageUpdate(sessionId, data);
+          break;
+        }
+        // ✅ NOVO: Envio de mensagem
+        case "SEND_MESSAGE":
+        case "send.message": {
+          await EvolutionWebhookController.handleIncomingMessage(sessionId, data);
+          break;
+        }
         // QR Code atualizado
         case "QRCODE_UPDATED":
         case "qrcode.updated":
@@ -60,8 +76,14 @@ class EvolutionWebhookController {
           await EvolutionWebhookController.handleConnectionUpdate(sessionId, data);
           break;
         }
-        // Upserts auxiliares (podem ser usados no futuro para sync)
+        // ✅ NOVO: Atualizações de chats
         case "CHATS_UPSERT":
+        case "chats.update": {
+          await EvolutionWebhookController.handleChatsUpdate(sessionId);
+          break;
+        }
+        // Upserts auxiliares (podem ser usados no futuro para sync)
+        case "CONTACTS_UPSERT":
         case "CONTACTS_UPSERT": {
           logger.info(`Evolution Webhook | upsert event received: ${event}`);
           break;
@@ -109,50 +131,115 @@ class EvolutionWebhookController {
   }
 
   private static async findWhatsappBySession(sessionId: string): Promise<any | null> {
-    // Tenta casar pelo campo name (string) e, em fallback, por session
+    // ✅ CORRIGIDO: Melhora correlação instância Evolution ↔ WhatsApp no banco
+
+    // Tenta 1: Por name ( Evolution usa instanceName como name )
     const whereByName = { name: sessionId } as any;
     const byName = await (Whatsapp as any).findOne({ where: whereByName });
-    if (byName) return byName;
+    if (byName) {
+      logger.debug(`findWhatsappBySession | Encontrado por name="${sessionId}"`);
+      return byName;
+    }
 
+    // Tenta 2: Por session
     const whereBySession = { session: sessionId } as any;
     const bySession = await (Whatsapp as any).findOne({ where: whereBySession });
-    if (bySession) return bySession;
+    if (bySession) {
+      logger.debug(`findWhatsappBySession | Encontrado por session="${sessionId}"`);
+      return bySession;
+    }
 
+    // ✅ NOVO: Tenta 3: Por ID primário (se sessionId for numérico)
+    // Evolution API usa instanceName = whatsapp.id quando cria instância
+    if (/^\d+$/.test(sessionId)) {
+      const whereById = { id: Number(sessionId) } as any;
+      const byId = await (Whatsapp as any).findOne({ where: whereById });
+      if (byId) {
+        logger.debug(`findWhatsappBySession | Encontrado por id=${sessionId}`);
+        return byId;
+      }
+    }
+
+    logger.warn(`findWhatsappBySession | NÃO encontrado para sessionId="${sessionId}"`);
     return null;
   }
 
   private static async handleQrCode(sessionId: string, payload: any): Promise<void> {
-    const qrCode = payload?.qrcode || payload?.qrCode || payload?.base64 || payload?.image || payload?.code;
-    if (!sessionId || !qrCode) return;
+    // ✅ CORRIGIDO: Extrai QR Code como string base64 do objeto Evolution
+    let qrCodeString = payload?.qrcode || payload?.qrCode || payload?.base64 || payload?.image || payload?.code;
+
+    // A Evolution API v2.2.3 envia qrcode como objeto:
+    // { instance: '...', code: '...', base64: 'data:image/png;base64,...' }
+    if (qrCodeString && typeof qrCodeString === 'object') {
+      qrCodeString = qrCodeString.base64 || qrCodeString.code || null;
+    }
+
+    // Se ainda não for string, tenta converter
+    if (qrCodeString && typeof qrCodeString !== 'string') {
+      try {
+        qrCodeString = JSON.stringify(qrCodeString);
+      } catch {
+        qrCodeString = null;
+      }
+    }
+
+    if (!sessionId || !qrCodeString) return;
 
     const whatsapp = await EvolutionWebhookController.findWhatsappBySession(sessionId);
     if (whatsapp) {
-      await whatsapp.update({ qrcode: qrCode });
+      // ✅ CORRIGIDO: Salva QR como string, não objeto
+      await whatsapp.update({
+        qrcode: qrCodeString,
+        status: ChannelStatus.QRCODE  // ← Garante que status está correto
+      });
+
       const io = getIO();
-      io.emit(`${whatsapp.tenantId}:whatsappSession`, { action: "qrcode", session: whatsapp.toJSON() });
+      io.emit(`${whatsapp.tenantId}:whatsappSession`, {
+        action: "qrcode",
+        session: whatsapp.toJSON()
+      });
+
+      logger.info(`Evolution Webhook | QR Code atualizado para sessionId=${sessionId} (length=${qrCodeString.length})`);
     }
   }
 
   private static async handleConnectionUpdate(sessionId: string, payload: any): Promise<void> {
     const state = (payload?.state || payload?.status || payload)?.toString().toLowerCase();
 
-    const map: Record<string, string> = {
-      open: "connected",
-      connected: "connected",
-      close: "disconnected",
-      disconnected: "disconnected",
-      qr: "qr_code",
-      connecting: "connecting"
-    };
+    // Verifica se há QR Code no payload
+    const hasQrCode = Boolean(
+      payload?.qrcode ||
+      payload?.qrCode ||
+      payload?.qr ||
+      payload?.base64 ||
+      payload?.code
+    );
 
-    const status = (map[state] || "connecting") as any;
+    // ✅ CORRIGIDO: Usa mapeamento canônico de status
+    // O frontend entende: DISCONNECTED, CONNECTING, QRCODE, CONNECTED
+    const status = mapStatusToCanonical("evolution", state, hasQrCode);
+
+    logger.info(
+      `Evolution Webhook | Connection update: sessionId=${sessionId}, state=${state} -> status=${status}, hasQR=${hasQrCode}`
+    );
 
     const whatsapp = await EvolutionWebhookController.findWhatsappBySession(sessionId);
     if (whatsapp) {
       await whatsapp.update({ status });
       const io = getIO();
-      io.emit(`${whatsapp.tenantId}:whatsappSession`, { action: "update", session: whatsapp.toJSON() });
+      io.emit(`${whatsapp.tenantId}:whatsappSession`, {
+        action: "update",
+        session: whatsapp.toJSON()
+      });
     }
+  }
+
+  /**
+   * ✅ NOVO: Trata atualizações de chats
+   */
+  private static async handleChatsUpdate(sessionId: string): Promise<void> {
+    logger.info(`Evolution Webhook | Chats update: sessionId=${sessionId}`);
+    // Apenas log por enquanto não há necessidade de processar
   }
 }
 

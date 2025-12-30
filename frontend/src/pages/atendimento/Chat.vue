@@ -39,21 +39,21 @@
         </infinite-loading>
       </transition>
       <MensagemChat
-        :replyingMessage.sync="replyingMessage"
+        :replying-message.sync="replyingMessage"
         :mensagens="cMessages"
         v-if="cMessages.length && ticketFocado.id"
         @mensagem-chat:encaminhar-mensagem="abrirModalEncaminharMensagem"
-        :ativarMultiEncaminhamento.sync="ativarMultiEncaminhamento"
-        :mensagensParaEncaminhar.sync="mensagensParaEncaminhar"
+        :ativar-multi-encaminhamento.sync="ativarMultiEncaminhamento"
+        :mensagens-para-encaminhar.sync="mensagensParaEncaminhar"
       />
-      <div id="inicioListaMensagensChat"></div>
+      <div id="inicioListaMensagensChat" />
     </q-scroll-area>
     <div
       class="absolute-center items-center"
       :class="{
-          'row col text-center q-col-gutter-lg': !$q.screen.xs,
-          'full-width text-center': $q.screen.xs
-        }"
+        'row col text-center q-col-gutter-lg': !$q.screen.xs,
+        'full-width text-center': $q.screen.xs
+      }"
       v-if="!ticketFocado.id"
     >
       <q-icon
@@ -63,16 +63,15 @@
         name="mdi-emoticon-wink-outline"
         class="row col text-center"
         :class="{
-            'row col text-center q-mr-lg': !$q.screen.xs,
-            'full-width text-center center-block': $q.screen.xs
-          }"
-      >
-      </q-icon>
+          'row col text-center q-mr-lg': !$q.screen.xs,
+          'full-width text-center center-block': $q.screen.xs
+        }"
+      />
       <h1
         class="text-grey-6 row col justify-center"
         :class="{
-            'full-width': $q.screen.xs
-          }"
+          'full-width': $q.screen.xs
+        }"
       >
         Selecione um ticket!
       </h1>
@@ -110,9 +109,10 @@
         style=" max-height: 100px;"
         class="q-pa-none q-py-md text-black row items-center col justify-center full-width"
         :class="{
-            'bg-grey-1': !$q.dark.isActive,
-            'bg-grey-10': $q.dark.isActive
-          }"
+          'bg-grey-1': !replyingMessage.fromMe && !$q.dark.isActive,
+          'bg-grey-10': !replyingMessage.fromMe && $q.dark.isActive,
+          'bg-grey-2 text-black': replyingMessage.fromMe
+        }"
       >
         <q-item
           class="q-card--bordered q-pb-sm btn-rounded"
@@ -123,10 +123,10 @@
             max-height: 110px;
           `"
           :class="{
-              'bg-blue-1': !replyingMessage.fromMe && !$q.dark.isActive,
-              'bg-blue-2 text-black': !replyingMessage.fromMe && $q.dark.isActive,
-              'bg-grey-2 text-black': replyingMessage.fromMe
-            }"
+            'bg-blue-1': !replyingMessage.fromMe && !$q.dark.isActive,
+            'bg-blue-2 text-black': !replyingMessage.fromMe && $q.dark.isActive,
+            'bg-grey-2 text-black': replyingMessage.fromMe
+          }"
         >
           <q-item-section>
             <q-item-label
@@ -136,11 +136,11 @@
             >
               {{ replyingMessage.contact && replyingMessage.contact.name }}
             </q-item-label>
+            <!-- eslint-disable-next-line vue/no-v-html -->
             <q-item-label
               lines="4"
               v-html="farmatarMensagemWhatsapp(replyingMessage.body)"
-            >
-            </q-item-label>
+            />
           </q-item-section>
           <q-btn
             @click="replyingMessage = null"
@@ -191,34 +191,36 @@
             >
               <q-item-section>
                 <q-item-label> {{ scope.opt.name }}</q-item-label>
-                <q-item-label caption>{{ scope.opt.number }}</q-item-label>
+                <q-item-label caption>
+                  {{ scope.opt.number }}
+                </q-item-label>
               </q-item-section>
             </q-item>
           </template>
+          <template v-slot:action>
+            <q-btn
+              class="bg-padrao q-px-sm"
+              flat
+              color="negative"
+              label="Cancelar"
+              @click="cancelarMultiEncaminhamento"
+            />
+            <q-btn
+              class="bg-padrao q-px-sm"
+              flat
+              color="positive"
+              label="Enviar"
+              icon="mdi-send"
+              @click="confirmarEncaminhamentoMensagem(mensagensParaEncaminhar)"
+            />
+          </template>
         </q-select>
-        <template v-slot:action>
-          <q-btn
-            class="bg-padrao q-px-sm"
-            flat
-            color="negative"
-            label="Cancelar"
-            @click="cancelarMultiEncaminhamento"
-          />
-          <q-btn
-            class="bg-padrao q-px-sm"
-            flat
-            color="positive"
-            label="Enviar"
-            icon="mdi-send"
-            @click="confirmarEncaminhamentoMensagem(mensagensParaEncaminhar)"
-          />
-        </template>
       </q-banner>
 
       <InputMensagem
         v-if="!mensagensParaEncaminhar.length"
-        :mensagensRapidas="mensagensRapidas"
-        :replyingMessage.sync="replyingMessage"
+        :mensagens-rapidas="mensagensRapidas"
+        :replying-message.sync="replyingMessage"
       />
       <q-resize-observer @resize="onResizeInputMensagem" />
     </q-footer>
@@ -240,17 +242,16 @@
             />
           </div>
         </q-card-section>
-        <q-card-section class="q-mb-lg">
+        <q-card-section class="q-pb-lg">
           <InputMensagem
-            isScheduleDate
-            :mensagensRapidas="mensagensRapidas"
-            :replyingMessage.sync="replyingMessage"
+            is-schedule-date
+            :mensagens-rapidas="mensagensRapidas"
+            :replying-message.sync="replyingMessage"
           />
         </q-card-section>
-
       </q-card>
-
     </q-dialog>
+
     <q-dialog
       v-model="modalEncaminhamentoMensagem"
       persistent
@@ -272,8 +273,8 @@
         <q-separator inset />
         <q-card-section>
           <MensagemChat
-            :isShowOptions="false"
-            :replyingMessage.sync="replyingMessage"
+            :is-show-options="false"
+            :replying-message.sync="replyingMessage"
             :mensagens="[mensagemEncaminhamento]"
           />
         </q-card-section>
@@ -307,16 +308,15 @@
               >
                 <q-item-section>
                   <q-item-label> {{ scope.opt.name }}</q-item-label>
-                  <q-item-label caption>{{ scope.opt.number }}</q-item-label>
+                  <q-item-label caption>
+                    {{ scope.opt.number }}
+                  </q-item-label>
                 </q-item-section>
               </q-item>
             </template>
           </q-select>
         </q-card-section>
-        <q-card-actions
-          align="right"
-          class="q-pa-md"
-        >
+        <q-card-actions align="right" class="q-pa-md">
           <q-btn
             class="bg-padrao q-px-sm"
             flat
@@ -328,13 +328,12 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
-
   </div>
 </template>
+
 <script>
 import mixinCommon from './mixinCommon'
 import InforCabecalhoChat from './InforCabecalhoChat'
-// import parser from 'vdata-parser'
 import MensagemChat from './MensagemChat'
 import InputMensagem from './InputMensagem'
 import mixinAtualizarStatusTicket from './mixinAtualizarStatusTicket'
@@ -347,15 +346,18 @@ import whatsBackgroundDark from 'src/assets/wa-background-dark.jpg'
 
 export default {
   name: 'Chat',
-  mixins: [mixinCommon, mixinAtualizarStatusTicket, mixinSockets],
-  props: {
-    mensagensRapidas: Array
-  },
   components: {
     InforCabecalhoChat,
     MensagemChat,
     InputMensagem,
     InfiniteLoading
+  },
+  mixins: [mixinCommon, mixinAtualizarStatusTicket, mixinSockets],
+  props: {
+    mensagensRapidas: {
+      type: Array,
+      default: () => []
+    }
   },
   data () {
     return {
@@ -385,23 +387,31 @@ export default {
   },
   computed: {
     cMessages () {
-      // eslint-disable-next-line vue/no-side-effects-in-computed-properties
-      this.replyingMessage = null
       return this.mensagensTicket
     },
     style () {
       return {
         backgroundImage: this.$q.dark.isActive ? `url(${whatsBackgroundDark}) !important` : `url(${whatsBackground}) !important`,
-        // backgroundRepeat: 'no-repeat !important',
-        backgroundPosition: 'center !important'
-        // backgroundSize: '50% !important',
+        backgroundRepeat: 'no-repeat !important',
+        backgroundPosition: 'center !important',
+        backgroundSize: '50% !important'
       }
     },
     cStyleScroll () {
-      const loading = 0 // this.loading ? 72 : 0
+      const loading = this.loading ? 72 : 0
       const add = this.heigthInputMensagem + loading
       return `min-height: calc(100vh - ${62 + add}px); height: calc(100vh - ${62 + add}px); width: 100%`
     }
+  },
+  created () {
+    this.$root.$on('scrollToBottomMessageChat', this.scrollToBottom)
+    this.socketTicket()
+  },
+  mounted () {
+    this.socketMessagesList()
+  },
+  beforeDestroy () {
+    this.$root.$off('scrollToBottomMessageChat', this.scrollToBottom)
   },
   methods: {
     async onResizeInputMensagem (size) {
@@ -446,6 +456,7 @@ export default {
         abort()
         return
       }
+
       this.loading = true
       const { data } = await ListarContatos({
         searchParam: search
@@ -456,7 +467,6 @@ export default {
           this.contatos = data.contacts
         } else {
           this.contatos = [{}]
-          // this.$refs.selectAutoCompleteContato.toggleOption({}, true)
         }
       })
       this.loading = false
@@ -480,16 +490,6 @@ export default {
           this.$notificarErro('Não foi possível encaminhar mensagem. Tente novamente em alguns minutos!', e)
         })
     }
-  },
-  created () {
-    this.$root.$on('scrollToBottomMessageChat', this.scrollToBottom)
-    this.socketTicket()
-  },
-  mounted () {
-    this.socketMessagesList()
-  },
-  destroyed () {
-    this.$root.$off('scrollToBottomMessageChat', this.scrollToBottom)
   }
 }
 </script>
@@ -524,8 +524,6 @@ audio {
 
   &:before {
     content: "";
-    // use the linear-gradient for the fading effect
-    // use a solid background color for a solid bar
     background: linear-gradient(to right, transparent, #818078, transparent);
     position: absolute;
     left: 0;
@@ -540,7 +538,7 @@ audio {
     display: inline-block;
     color: black;
     font-size: 16px;
-    font-weight: 600;
+    font-weight:  600;
     padding: 0 0.5em;
     line-height: 1.5em;
     background-color: $grey;
@@ -550,14 +548,14 @@ audio {
 
 .textContentItem {
   overflow-wrap: break-word;
-  // padding: 3px 80px 6px 6px;
+  padding: 3px 80px 6px;
 }
 
 .textContentItemDeleted {
   font-style: italic;
   color: rgba(0, 0, 0, 0.36);
   overflow-wrap: break-word;
-  // padding: 3px 80px 6px 6px;
+  padding: 3px 80px 6px;
 }
 
 .replyginContactMsgSideColor {
@@ -590,22 +588,11 @@ audio {
   position: absolute;
   bottom: 20px;
   right: 20px;
-  box-shadow: 0 1px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14),
-    0 1px 2px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px 0 rgba(0, 0, 0, 0.14);
   display: flex;
   cursor: pointer;
   z-index: 99;
 }
-
-// /* CSS Logilcs */
-// #message-box {
-//   &:empty ~ #submit-button {
-//     display: none;
-//   } /*when textbox empty show microhpone*/
-//   &:not(:empty) ~ #voice-button {
-//     display: none;
-//   } /*when textbox with texy show submit button*/
-// }
 
 .fade-enter-active,
 .fade-leave-active {
@@ -613,9 +600,11 @@ audio {
 }
 
 .fade-enter,
-.fade-leave-to
+.fade-leave-to {
+  opacity: 0;
+}
 
-/* .fade-leave-active below version 2.1.8 */ {
+.fade-leave-active {
   opacity: 0;
 }
 </style>

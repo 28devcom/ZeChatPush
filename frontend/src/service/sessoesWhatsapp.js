@@ -16,21 +16,21 @@ export function ListarWhatsapps (whatsAppId) {
 
 export function StartWhatsappSession (whatsAppId) {
   return request({
-    url: `/whatsapp-sessions/whatsappsession/${whatsAppId}`,
+    url: `/whatsapp-sessions/${whatsAppId}`,
     method: 'post'
   })
 }
 
 export function DeleteWhatsappSession (whatsAppId) {
   return request({
-    url: `/whatsapp-sessions/whatsappsession/${whatsAppId}`,
+    url: `/whatsapp-sessions/${whatsAppId}`,
     method: 'delete'
   })
 }
 
 export function RequestNewQrCode (data) {
   return request({
-    url: `/whatsapp-sessions/whatsappsession/${data.id}`,
+    url: `/whatsapp-sessions/${data.id}`,
     method: 'put',
     data
   })
@@ -41,6 +41,30 @@ export function GetWhatsAppWithQRCode (whatsappId) {
   return request({
     url: `/whatsapp/whatsapp/${whatsappId}`,
     method: 'get'
+  })
+}
+
+// ✅ NOVO: Gera novo QR Code via Evolution API
+export function GenerateQrCode (whatsappId) {
+  return request({
+    url: `/whatsapp/${whatsappId}/qrcode`,
+    method: 'get'
+  })
+}
+
+// ✅ NOVO: Verifica status da conexão
+export function CheckConnectionStatus (whatsappId) {
+  return request({
+    url: `/whatsapp/${whatsappId}/connection-status`,
+    method: 'get'
+  })
+}
+
+// ✅ NOVO: Reinicia instância e gera novo QR
+export function RestartInstance (whatsappId) {
+  return request({
+    url: `/whatsapp/${whatsappId}/restart`,
+    method: 'post'
   })
 }
 

@@ -37,8 +37,7 @@ export const StartWhatsAppSession = async (
           ? `${process.env.BACKEND_URL}/api/webhook/evolution`
           : `${process.env.BACKEND_URL}/api/webhook/whatsapp`,
         metadata: {
-          sessionId: String(whatsapp.id),
-          whatsappId: whatsapp.id
+          whatsappId: whatsapp.id  // ✅ CORRIGIDO: Usa ID em vez de sessionId para nome da instância
         }
       });
       

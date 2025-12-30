@@ -1,6 +1,5 @@
 <template>
   <div :id="`pagePrint-${id}`">
-
     <body id="pageInit">
       <div class="marginsPage">
         <div class="page-header">
@@ -51,15 +50,12 @@
             <!-- <p style="margin-top: -10px; margin-right: 2cm !important;">{{dadosUsuario.st_nome_profissional}}</p>
             <p style="margin-top: -15px; margin-right: 2cm !important;  padding: none;">{{dadosUsuario.cd_conselho}} {{dadosUsuario.nr_conselho}}</p> -->
           </div>
-
         </div>
-
         <table>
-
           <thead>
             <tr>
               <td>
-                <div class="page-header-space"></div>
+                <div class="page-header-space" />
               </td>
             </tr>
           </thead>
@@ -76,28 +72,29 @@
                 </div>
               </td>
             </tr> -->
-            <slot name="body"></slot>
+            <slot name="body" />
           </tbody>
 
           <tfoot>
             <tr>
               <td>
-                <div class="page-footer-space"></div>
+                <div class="page-footer-space" />
               </td>
             </tr>
           </tfoot>
-          <div id="footerAppendFiltros"></div>
-
+          <div id="footerAppendFiltros" />
         </table>
       </div>
     </body>
-
   </div>
 </template>
 <script>
+import { Printd } from 'printd'
+import { format } from 'date-fns'
+
 const cssText = `
   .marginsPage {
-    margin-left: 1cm !important;
+    margin-left:1cm !important;
     margin-right: 1cm !important;
   }
   .page-header {
@@ -129,7 +126,7 @@ const cssText = `
     position: fixed;
     top: 0;
   }
-  
+
   .page-footer,
   .page-footer-space {
     height: 0px !important;
@@ -156,13 +153,13 @@ const cssText = `
   .h4 {
     font-size: 9px;
   }
-  
+
   .p {
     margin-top: 5px;
     margin-top: 5px;
     line-height: 50px;
   }
-  
+
   .row {
     left: 0;
     right: 0;
@@ -188,7 +185,7 @@ const cssText = `
       overflow-wrap: break-word;
       word-wrap: break-word;
       -ms-word-break: break-all;
-      /* This is the dangerous one in WebKit, as it breaks things wherever */
+      /* This is dangerous one in WebKit, as it breaks things wherever */
       word-break: break-all;
       /* Instead use this non-standard one: */
       word-break: break-word;
@@ -205,7 +202,7 @@ const cssText = `
       right: 0px;
       top: 0px;
     }
-   
+
     img.logo {
       width: 110px;
       height: 80px;
@@ -218,7 +215,7 @@ const cssText = `
       left: 0px;
       width: 297mm;
       // retirar 35px do footer
-      height: calc(209mm - 35px); 
+      height: calc(209mm - 35px);
     }
     thead {
       display: table-header-group !important;
@@ -236,10 +233,9 @@ const cssText = `
     }
   }
 `
-import { Printd } from 'printd'
-import { format } from 'date-fns'
+
 export default {
-  name: 'ccPrintModel',
+  name: 'CcPrintModel',
   props: {
     imprimirRelatorio: {
       type: Boolean,
@@ -249,8 +245,8 @@ export default {
       type: String,
       default: '<p style="line-height: 0.1cm; word-wrap: normal !important; white-space: normal !important;">'
     },
-    id: [String, Number],
-    title: String,
+    id: { type: [String, Number], default: '' },
+    title: { type: String, default: '' },
     subTitle: { type: String, default: '' }
   },
   data () {
@@ -300,8 +296,8 @@ export default {
 }
 </script>
 <style lang="scss" scoped>
-#pageInit {
-  // margin: 0px;
-  display: none;
-}
+  #pageInit {
+    // margin: 0px;
+    display: none;
+  }
 </style>

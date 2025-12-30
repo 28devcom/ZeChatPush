@@ -49,7 +49,7 @@ service.interceptors.request.use(
         loading.show(config.loading)
       }
     } catch (error) {
-
+      // Ignore loading errors
     }
 
     // let url = config.url

@@ -1,9 +1,11 @@
 /**
  * Interface unificada para provedores de canais de comunicação
  * Permite trocar implementações sem refatorar código consumidor
- * 
+ *
  * © 2024 28web. Todos os direitos reservados.
  */
+
+import { ChannelStatus } from "../utils/channelStatus";
 
 export interface SendMessageDTO {
   to: string;
@@ -40,9 +42,19 @@ export interface SessionConfig {
   metadata?: Record<string, any>;
 }
 
+/**
+ * ✅ Session agora usa ChannelStatus como tipo de status
+ *
+ * Status canônicos compatíveis com frontend:
+ * - DISCONNECTED: Sessão não conectada
+ * - CONNECTING: Sessão em processo de conexão
+ * - QRCODE: QR Code disponível para escanear
+ * - CONNECTED: Sessão conectada e funcional
+ * - ERROR: Erro na conexão
+ */
 export interface Session {
   sessionId: string;
-  status: 'qr_code' | 'connecting' | 'connected' | 'disconnected' | 'error';
+  status: ChannelStatus;  // ← Usa enum canônico
   qrCode?: string;
   phoneNumber?: string;
   error?: string;
@@ -51,7 +63,7 @@ export interface Session {
 
 export interface SessionStatus {
   sessionId: string;
-  status: Session['status'];
+  status: Session['status'];  // Mesmo tipo canônico
   phoneNumber?: string;
   battery?: string;
   plugged?: boolean;

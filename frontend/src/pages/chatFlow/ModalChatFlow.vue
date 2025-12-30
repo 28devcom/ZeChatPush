@@ -1,42 +1,52 @@
 <template>
   <q-dialog
     :value="modalChatFlow"
+    persistent
     @hide="fecharModal"
     @show="abrirModal"
-    persistent
   >
     <q-card
-      style="width: 500px"
       class="q-pa-lg"
+      style="width: 500px"
     >
       <q-card-section>
-        <div class="text-h6">{{ chatFlow.isDuplicate ? 'Duplicar' : chatFlowEdicao.id ? 'Editar': 'Criar' }} Fluxo <span v-if="chatFlow.isDuplicate"> (Nome: {{ chatFlowEdicao.name }}) </span></div>
+        <div class="text-h6">
+          {{ chatFlow.isDuplicate ? 'Duplicar' : chatFlowEdicao.id ? 'Editar' : 'Criar' }} Fluxo
+          <span v-if="chatFlow.isDuplicate">
+            (Nome: {{ chatFlowEdicao.name }})
+          </span>
+        </div>
         <div
           v-if="chatFlow.isDuplicate"
           class="text-subtitle1"
-        > Nome: {{ chatFlowEdicao.name }} </div>
+        >
+          Nome: {{ chatFlowEdicao.name }}
+        </div>
       </q-card-section>
+
       <q-card-section>
         <q-input
+          v-model="chatFlow.name"
           class="row col"
+          dense
+          label="Descrição"
           outlined
           rounded
-          dense
-          v-model="chatFlow.name"
-          label="Descrição"
         />
+
         <div class="row col q-mt-md">
           <q-input
+            v-model="chatFlow.celularTeste"
             clearable
             class="full-width"
-            rounded
             dense
-            outlined
-            v-model="chatFlow.celularTeste"
-            label="Número para Teste"
             hint="Deixe limpo para que a Auto resposta funcione. Caso contrário, irá funcionar somente para o número informado aqui."
+            label="Número para Teste"
+            outlined
+            rounded
           />
         </div>
+
         <div class="row col q-mt-md">
           <q-checkbox
             v-model="chatFlow.isActive"
@@ -44,33 +54,34 @@
           />
         </div>
       </q-card-section>
+
       <q-card-actions
         align="right"
         class="q-mt-md"
       >
         <q-btn
-          rounded
-          label="Cancelar"
-          color="negative"
-          v-close-popup
           class="q-mr-md"
+          color="negative"
+          label="Cancelar"
+          rounded
+          v-close-popup
         />
         <q-btn
-          rounded
-          label="Salvar"
           color="positive"
+          label="Salvar"
+          rounded
           @click="handleAutoresposta"
         />
       </q-card-actions>
     </q-card>
   </q-dialog>
-
 </template>
 
 <script>
-const userId = +localStorage.getItem('userId')
 import { CriarChatFlow, UpdateChatFlow } from 'src/service/chatFlow'
 import { getDefaultFlow } from 'src/components/ccFlowBuilder/defaultFlow'
+
+const userId = +localStorage.getItem('userId')
 
 export default {
   name: 'ModalNovoChatFlow',
@@ -81,9 +92,7 @@ export default {
     },
     chatFlowEdicao: {
       type: Object,
-      default: () => {
-        return { id: null }
-      }
+      default: () => ({ id: null })
     }
   },
   data () {
@@ -94,10 +103,6 @@ export default {
         celularTeste: null,
         isActive: true
       }
-      // options: [
-      //   { value: 0, label: 'Entrada (Criação do Ticket)' },
-      //   { value: 1, label: 'Encerramento (Resolução Ticket)' }
-      // ]
     }
   },
   methods: {
@@ -134,7 +139,6 @@ export default {
         this.$notificarSucesso('Fluxo editado.')
         this.$emit('chatFlow:editado', data)
       } else {
-        // setar id = null para rotina de duplicação de fluxo
         const flow = { ...getDefaultFlow(), ...this.chatFlow, id: null }
         const { data } = await CriarChatFlow(flow)
         this.$notificarSucesso('Novo fluxo criado.')

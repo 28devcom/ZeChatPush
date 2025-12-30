@@ -1,0 +1,410 @@
+.
+├── .28W
+│   ├── 28web-setup-fixes.md
+│   ├── AGENTS.md
+│   ├── CHECKLIST_INSTALACAO.md
+│   ├── QA_CHECKLIST_BILLING_V1.md
+│   ├── RBAC_IMPLEMENTATION_COMPLETE.md
+│   ├── RBAC_TENANTS_IMPLEMENTATION_REPORT.md
+│   ├── RELEASE_CHECKLIST_BILLING_V1.md
+│   ├── TEAM_COMMUNICATION_BILLING_V1.md
+│   ├── base_app.txt
+│   ├── correcoes-usuario.md
+│   ├── dump-chatex-202512211138.txt
+│   ├── plan.md
+│   ├── plano.md
+│   ├── resumo-correcoes.md
+│   ├── resumo_executivo.md
+│   ├── session_context.json
+│   └── swagger.json
+├── .cursor
+│   └── plans
+│       └── transformação_28web_hub_saas_fed45fd7.plan.md
+├── .env
+├── .github
+│   └── workflows
+│       └── deploy.yml
+├── .gitignore
+├── .kilocode
+│   └── mcp.json
+├── .nginx_bkp.conf
+├── .vscode
+│   └── settings.json
+├── .wwebjs_auth
+│   └── session-wbot-33
+│       ├── ActorSafetyLists
+│       ├── AmountExtractionHeuristicRegexes
+│       ├── AutofillStates
+│       ├── BrowserMetrics-spare.pma
+│       ├── CertificateRevocation
+│       ├── CookieReadinessList
+│       ├── Crowd Deny
+│       ├── Default
+│       ├── DevToolsActivePort
+│       ├── FileTypePolicies
+│       ├── FirstPartySetsPreloaded
+│       ├── GrShaderCache
+│       ├── GraphiteDawnCache
+│       ├── Last Version
+│       ├── Local State
+│       ├── MEIPreload
+│       ├── NativeMessagingHosts
+│       ├── OnDeviceHeadSuggestModel
+│       ├── OpenCookieDatabase
+│       ├── OptimizationHints
+│       ├── OriginTrials
+│       ├── PKIMetadata
+│       ├── PrivacySandboxAttestationsPreloaded
+│       ├── ProbabilisticRevealTokenRegistry
+│       ├── SSLErrorAssistant
+│       ├── Safe Browsing
+│       ├── SafetyTips
+│       ├── ShaderCache
+│       ├── Subresource Filter
+│       ├── TpcdMetadata
+│       ├── TrustTokenKeyCommitments
+│       ├── Variations
+│       ├── WasmTtsEngine
+│       ├── WidevineCdm
+│       ├── ZxcvbnData
+│       ├── component_crx_cache
+│       ├── extensions_crx_cache
+│       ├── first_party_sets.db
+│       ├── first_party_sets.db-journal
+│       ├── hyphen-data
+│       └── segmentation_platform
+├── .zencoder
+│   └── workflows
+├── .zenflow
+│   └── workflows
+├── 28web-whatsapp-gateway
+│   ├── .dockerignore
+│   ├── .env
+│   ├── .env.example
+│   ├── .github
+│   │   └── workflows
+│   ├── Dockerfile
+│   ├── babel.config.json
+│   ├── coverage
+│   │   ├── base.css
+│   │   ├── block-navigation.js
+│   │   ├── favicon.png
+│   │   ├── index.html
+│   │   ├── lcov-report
+│   │   ├── lcov.info
+│   │   ├── prettify.css
+│   │   ├── prettify.js
+│   │   ├── sort-arrow-sprite.png
+│   │   ├── sorter.js
+│   │   └── src
+│   ├── docker-compose.yml
+│   ├── docs
+│   │   ├── performance-analysis-report.md
+│   │   └── scalability-guide.md
+│   ├── jest.config.ts
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── sessions
+│   ├── src
+│   │   ├── config
+│   │   ├── controllers
+│   │   ├── health-check.js
+│   │   ├── middleware
+│   │   ├── queue
+│   │   ├── routes
+│   │   ├── server.ts
+│   │   ├── services
+│   │   ├── types
+│   │   └── utils
+│   ├── tests
+│   │   ├── e2e
+│   │   └── performance
+│   └── tsconfig.json
+├── CHANGELOG.md
+├── LICENSE
+├── MIGRACAO_ZECHAT_V3.md
+├── README.md
+├── acli.exe
+├── api-docs.json
+├── backend
+│   ├── .dockerignore
+│   ├── .editorconfig
+│   ├── .env
+│   ├── .env.example
+│   ├── .eslintignore
+│   ├── .eslintrc.json
+│   ├── .gitignore
+│   ├── .sequelizerc
+│   ├── .wwebjs_auth
+│   ├── API WChats.postman_collection.json
+│   ├── Dockerfile
+│   ├── backend_bkp.zip
+│   ├── backups
+│   │   └── rbac-migration
+│   ├── check_users.js
+│   ├── coverage
+│   │   ├── lcov-report
+│   │   └── lcov.info
+│   ├── database
+│   │   └── init.sql
+│   ├── docker-compose.yml
+│   ├── docker-entrypoint.sh
+│   ├── docs
+│   │   ├── BILLING_MONITORING_ALERTS.md
+│   │   ├── BILLING_USAGE_TRACKING.md
+│   │   ├── MIGRATIONS_WORKFLOW.md
+│   │   └── RBAC_MIGRATION_REPORT.md
+│   ├── ecosystem.config.js
+│   ├── jest.config.js
+│   ├── logs
+│   │   └── app.logg
+│   ├── newrelic.js
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── prettier.config.js
+│   ├── public
+│   │   └── .gitkeep
+│   ├── scripts
+│   │   ├── analyze-models-vs-migrations.js
+│   │   ├── analyze-models-vs-migrations.js.map
+│   │   ├── analyze-models-vs-migrations.ts
+│   │   ├── generate-migrations-final.js
+│   │   ├── generate-migrations-fixed.js
+│   │   ├── generate-migrations-from-models.js
+│   │   ├── generate-missing-migrations.js
+│   │   ├── migrate-rbac-tables.js
+│   │   ├── sync-final-check.js
+│   │   └── sync-report.json
+│   ├── src
+│   │   ├── @types
+│   │   ├── __tests__
+│   │   ├── app
+│   │   ├── config
+│   │   ├── controllers
+│   │   ├── database
+│   │   ├── errors
+│   │   ├── helpers
+│   │   ├── interfaces
+│   │   ├── jobs
+│   │   ├── libs
+│   │   ├── middleware
+│   │   ├── models
+│   │   ├── providers
+│   │   ├── routes
+│   │   ├── server.ts
+│   │   ├── services
+│   │   └── utils
+│   ├── tmp_rovodev_webhook_test.js
+│   └── tsconfig.json
+├── backend_logs.txt
+├── backup_chatex_20251218_062201.sql
+├── check_users.js
+├── debug-connectivity.sh
+├── debug-env-validation.js
+├── docker
+│   ├── postgres
+│   │   └── data
+│   └── redis
+├── docker-compose.yml
+├── docs
+│   ├── AI-CONTEXT.md
+│   ├── AI_INTEGRATION_ARCHITECTURE.md
+│   ├── AI_INTEGRATION_GUIDE_PRACTICAL.md
+│   ├── BILLING_USAGE.md
+│   ├── Configurar_wavoip
+│   │   ├── README.md
+│   │   ├── izing.png
+│   │   ├── wavoip.png
+│   │   └── wavoip2.png
+│   ├── FIX_EVOLUTION_ERRORS.md
+│   ├── FIX_QRCODE_STATUS.md
+│   ├── Facebook e Instagram via HUB
+│   │   ├── README.md
+│   │   ├── facebook.png
+│   │   ├── facebookinstagram.png
+│   │   ├── instagram.png
+│   │   └── telatoken.png
+│   ├── Problemas com SSL.md
+│   ├── QR_CODE_MODAL_IMPLEMENTATION_SUMMARY.md
+│   ├── QR_CODE_MODAL_IMPROVEMENT_PLAN.md
+│   ├── RESUMO_CORRECOES_COMPLETO.md
+│   ├── WHATSAPP_CHANNEL_SETUP_GUIDE.md
+│   ├── WHATSAPP_QRCODE_FIX_SUMMARY.md
+│   ├── WHATSAPP_QUICK_REFERENCE.md
+│   ├── doc
+│   │   ├── 1-INDICE_GERAL.md
+│   │   ├── 2-README-DOCUMENTACAO.md
+│   │   ├── 28webex-analise-nosso-projeto-2_dx9ARrQrK8BmEk8o6jbg.md
+│   │   ├── 3-Manual-superadmin.md
+│   │   ├── 4-Manual-admin-tenant.md
+│   │   ├── 5-Manual-usuario-agent.md
+│   │   ├── 6-ANALISE_TECNICA_STATUS_IMPLEMENTACAO.md
+│   │   ├── 7-MAPA_VISUAL_FUNCIONALIDADES.md
+│   │   ├── 8-ANALISE_BUG_QR_CODE_SOLUCAO.md
+│   │   ├── AI_CONTEXT.md
+│   │   ├── AUDITORIA_EVOLUTION_API.md
+│   │   ├── COMO_USAR_DOCUMENTOS.md
+│   │   ├── Evolution API - v2.3.-.postman_collection.json
+│   │   ├── P0_FIX_EVOLUTION_WEBHOOK.md
+│   │   ├── Relatório técnico (Zechat v3) — diagnóstico de gaps  criticos.md
+│   │   ├── ai-context-evolution.md
+│   │   ├── conversa_zechat.md
+│   │   ├── docker-compose.yml
+│   │   ├── esta confusa sua correção me mande todo arquivo co.md
+│   │   ├── evolution-api-blueprint.md
+│   │   ├── testes_curl_evolution_api.sh
+│   │   ├── whazing
+│   │   └── whazing.zip
+│   ├── evolution-api-endpoints-confirmed.md
+│   ├── evolution-api-notes.md
+│   ├── learned_fixes.json
+│   ├── metrics-and-alerts.md
+│   ├── postman_part_2.md
+│   ├── postman_part_3.md
+│   ├── setup-dev.md
+│   ├── telegram
+│   │   ├── BotFather.png
+│   │   ├── README.md
+│   │   └── token.png
+│   └── whatsapp-gateway-architecture.md
+├── estrutura.txt
+├── evolution-manager-v2
+│   ├── .docker
+│   │   ├── add-env-vars.sh
+│   │   ├── nginx
+│   │   ├── nginx.conf
+│   │   └── start.sh
+│   ├── .editorconfig
+│   ├── .eslintignore
+│   ├── .eslintrc.cjs
+│   ├── .github
+│   │   ├── ISSUE_TEMPLATE
+│   │   ├── pull_request_template.md
+│   │   └── workflows
+│   ├── .gitignore
+│   ├── .prettierrc.cjs
+│   ├── CHANGELOG.md
+│   ├── Dockerfile
+│   ├── LICENSE
+│   ├── README.md
+│   ├── SECURITY.md
+│   ├── components.json
+│   ├── docker-compose.yml
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── postcss.config.js
+│   ├── prettier.config.js
+│   ├── public
+│   │   └── assets
+│   ├── src
+│   │   ├── components
+│   │   ├── contexts
+│   │   ├── index.css
+│   │   ├── layout
+│   │   ├── lib
+│   │   ├── main.tsx
+│   │   ├── pages
+│   │   ├── routes
+│   │   ├── services
+│   │   ├── translate
+│   │   ├── types
+│   │   ├── utils
+│   │   └── vite-env.d.ts
+│   ├── tailwind.config.js
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── vite.config.ts
+├── frontend
+│   ├── .editorconfig
+│   ├── .env
+│   ├── .env.example
+│   ├── .eslintignore
+│   ├── .eslintrc.js
+│   ├── .gitignore
+│   ├── .gitignore copy
+│   ├── .postcssrc.js
+│   ├── .quasar
+│   │   ├── app.js
+│   │   ├── artifacts.json
+│   │   ├── client-entry.js
+│   │   ├── client-prefetch.js
+│   │   └── import-quasar.js
+│   ├── Dockerfile
+│   ├── Dockerfile.bak
+│   ├── README.md
+│   ├── babel.config.js
+│   ├── docs
+│   │   └── BILLING_INTEGRATION_GUIDE.md
+│   ├── jsconfig.json
+│   ├── nginx.conf
+│   ├── nginx.conf.bak
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── public
+│   │   ├── apiizing.json
+│   │   ├── favicon.ico
+│   │   ├── hub-logo.png
+│   │   ├── hub_facebook-logo.png
+│   │   ├── hub_instagram-logo.png
+│   │   ├── icons
+│   │   ├── instagram-logo.png
+│   │   ├── logo_28web.png
+│   │   ├── logo_izing.png
+│   │   ├── telegram-logo.png
+│   │   ├── waba-logo.png
+│   │   └── whatsapp-logo.png
+│   ├── quasar.conf.js
+│   ├── quasar.extensions.json
+│   ├── src
+│   │   ├── App.vue
+│   │   ├── assets
+│   │   ├── boot
+│   │   ├── components
+│   │   ├── css
+│   │   ├── global.d.ts
+│   │   ├── index.template.html
+│   │   ├── layouts
+│   │   ├── pages
+│   │   ├── router
+│   │   ├── service
+│   │   ├── shims-vue.d.ts
+│   │   ├── store
+│   │   ├── types
+│   │   └── utils
+│   ├── src-pwa
+│   │   ├── custom-service-worker.js
+│   │   ├── pwa-flag.d.ts
+│   │   └── register-service-worker.js
+│   ├── test-results
+│   │   └── .last-run.json
+│   ├── tests
+│   │   └── e2e
+│   ├── tsconfig.json
+│   └── workspace.code-workspace
+├── grafana
+│   └── provisioning
+├── implementacao-billing-con
+├── openapi.json
+├── package-lock.json
+├── package.json
+├── plans
+│   └── correcoes-conectividade-docker.md
+├── projeto_structure.txt
+├── prometheus.yml
+├── relatorio_compatibilidade_rbac_tenants.md
+├── relatorio_integridade_tabelas.md
+├── relatorio_integridade_tabelas_completo.md
+├── relatorio_integridade_tabelas_final.md
+├── repo.json
+├── scripts
+│   └── process-nginx.sh
+├── setup.sh
+├── swagger.json
+├── swagger_vendaerp.json
+├── task_progress.md
+├── tmp_rovodev_index-CFAZX6IV.js
+└── todo.md
+
+152 directories, 256 files

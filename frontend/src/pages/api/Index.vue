@@ -24,7 +24,6 @@
           :key="api.token"
           class="q-my-md shadow-2"
         >
-
           <q-item-section top>
             <q-item-label class="text-bold text-h6 q-my-sm">
               Nome: {{ api.name }}
@@ -68,7 +67,6 @@
                     Gerar novo Token
                   </q-tooltip>
                 </q-btn>
-
                 <q-btn
                   class="gt-xs"
                   size="12px"
@@ -87,14 +85,16 @@
             <q-item-label
               lines="4"
               style="word-break: break-all;"
-            >
+            />
+            <q-item-label>
               <p class="text-weight-medium text-nowrap q-pr-md">
                 <span class="text-bold">Url:
                 </span>
                 {{ montarUrlIntegração(api.id) }}
               </p>
             </q-item-label>
-            <q-item-label style="word-break: break-all;">
+            <q-item-label style="word-break: break-all;" />
+            <q-item-label>
               <p class="text-weight-medium text-nowrap q-pr-md">
                 <span class="text-bold">Token:
                 </span>
@@ -118,35 +118,41 @@
                 {{ api.authToken }}
               </p>
             </q-item-label>
-            <q-item-label lines="1"
-              class="q-mt-xs text-body2 text-weight-bold text-primary text-uppercase">
-            </q-item-label>
+            <q-item-label
+              lines="1"
+              class="q-mt-xs text-body2 text-weight-bold text-primary text-uppercase"
+            />
             <q-item-label style="word-break: break-all;">
-            <q-btn class="float-right"
-            color="primary"
-            rounded
-            label="POSTMAN"
-            style="margin: 2px;"
-            @click="download" />
               <p class="text-weight-medium text-nowrap q-pr-md">
                 <span class="text-bold">Baixe o arquivo do postman verifique uso no site
                 </span>
                 <a href="https://www.postman.com/" target="_blank">https://www.postman.com/</a>
               </p>
             </q-item-label>
+            <q-btn
+              class="float-right"
+              color="primary"
+              rounded
+              label="POSTMAN"
+              style="margin: 2px;"
+              @click="download"
+            />
             <q-item-label
               lines="1"
               class="q-mt-xs text-body2 text-weight-bold text-primary text-uppercase"
-            >
-            </q-item-label>
+            />
+            <q-item-label
+              lines="1"
+              class="q-mt-xs text-body2 text-weight-bold text-primary text-uppercase"
+            />
           </q-item-section>
         </q-item>
       </q-card-section>
     </q-card>
 
     <ModalApi
-      :modalApi.sync="modalApi"
-      :apiEdicao.sync="apiEdicao"
+      :modal-api.sync="modalApi"
+      :api-edicao.sync="apiEdicao"
       @modal-api:criada="apiCriada"
       @modal-api:editada="apiEditada"
     />
@@ -158,6 +164,7 @@
 import { ListarAPIs, ApagarAPI, NovoTokenAPI } from 'src/service/api'
 import { copyToClipboard } from 'quasar'
 import ModalApi from './ModalApi'
+
 export default {
   name: 'APIs',
   components: {
@@ -187,6 +194,10 @@ export default {
     cBaseUrlIntegração () {
       return `${process.env.VUE_URL_API}/v1/api/external`
     }
+  },
+  mounted () {
+    this.userProfile = localStorage.getItem('profile')
+    this.listarAPIs()
   },
   methods: {
     download () {
@@ -230,8 +241,8 @@ export default {
       this.$q.dialog({
         title: 'Atenção!!',
         message: `Deseja realmente gerar novo token para "${api.name}"?
-        Lembre que as integrações que utilizam atual irão parar de funcionar
-        até que atualize o token onde for necessário.`,
+Lembre que as integrações que utilizam atual irão parar de funcionar
+até que atualize o token onde for necessário.`,
         cancel: {
           label: 'Não',
           color: 'primary',
@@ -284,11 +295,6 @@ export default {
         this.loading = false
       })
     }
-
-  },
-  mounted () {
-    this.userProfile = localStorage.getItem('profile')
-    this.listarAPIs()
   }
 }
 </script>

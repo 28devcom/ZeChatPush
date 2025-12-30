@@ -3,7 +3,6 @@
     <q-layout class="WAL__layout shadow-3" container view="lHr LpR lFr">
       <q-drawer
         v-model="drawerTickets"
-        @hide="drawerTickets = false"
         show-if-above
         :overlay="$q.screen.lt.md"
         persistent
@@ -11,6 +10,7 @@
         bordered
         :width="$q.screen.lt.md ? $q.screen.width : 380"
         content-class="hide-scrollbar full-width"
+        @hide="drawerTickets = false"
       >
         <q-toolbar class="q-gutter-xs full-width" style="height: 64px">
           <q-btn-dropdown no-caps color="black" class="text-bold btn-rounded" ripple>
@@ -33,10 +33,18 @@
                   />
                 </q-item-section>
               </q-item> -->
-              <q-item clickable v-close-popup @click="abrirModalUsuario">
+              <q-item
+                clickable
+                v-close-popup
+                @click="abrirModalUsuario"
+              >
                 <q-item-section>Perfil</q-item-section>
               </q-item>
-              <q-item clickable v-close-popup @click="efetuarLogout">
+              <q-item
+                clickable
+                v-close-popup
+                @click="efetuarLogout"
+              >
                 <q-item-section>Sair</q-item-section>
               </q-item>
               <q-separator />
@@ -74,7 +82,7 @@
                     :class="{ 'q-mb-lg': pesquisaTickets.showAll }"
                     @input="debounce(BuscarTicketFiltro(), 700)"
                   />
-                  <q-separator class="q-mb-md" v-if="!pesquisaTickets.showAll" />
+                  <q-separator v-if="!pesquisaTickets.showAll" class="q-mb-md" />
                   <div v-if="!pesquisaTickets.showAll">
                     <q-select
                       :disable="pesquisaTickets.showAll"
@@ -94,8 +102,8 @@
                       :input-debounce="700"
                       option-value="id"
                       option-label="queue"
-                      @input="debounce(BuscarTicketFiltro(), 700)"
                       input-style="width: 300px; max-width: 300px;"
+                      @input="debounce(BuscarTicketFiltro(), 700)"
                     />
 
                     <q-list dense class="q-my-md">
@@ -154,7 +162,7 @@
                       @input="debounce(BuscarTicketFiltro(), 700)"
                     />
                   </div>
-                  <q-separator class="q-my-md" spaced v-if="!pesquisaTickets.showAll" />
+                  <q-separator v-if="!pesquisaTickets.showAll" spaced class="q-my-md" />
                   <q-btn
                     class="float-right q-my-md"
                     color="negative"
@@ -212,33 +220,43 @@
               <q-tabs v-model="selectedTab" class="tab-scroll">
                 <q-tab name="open" v-if="openTickets.length > 0">
                   Abertos
-                  <q-badge v-if="openTickets.length > 0" color="red" textColor="white">{{
-                    openTickets.length
-                  }}</q-badge>
+                  <q-badge
+                    v-if="openTickets.length > 0"
+                    color="red"
+                    text-color="white"
+                  >
+                    {{ openTickets.length }}
+                  </q-badge>
                 </q-tab>
                 <q-tab name="pending" v-if="pendingTickets.length > 0">
                   Pendentes
                   <q-badge
                     v-if="pendingTickets.length > 0"
                     color="red"
-                    textColor="white"
-                    >{{ pendingTickets.length }}</q-badge
+                    text-color="white"
                   >
+                    {{ pendingTickets.length }}
+                  </q-badge>
                 </q-tab>
                 <q-tab name="closed" v-if="closedTickets.length > 0">
                   Fechados
                   <q-badge
                     v-if="closedTickets.length > 0"
                     color="red"
-                    textColor="white"
-                    >{{ closedTickets.length }}</q-badge
+                    text-color="white"
                   >
+                    {{ closedTickets.length }}
+                  </q-badge>
                 </q-tab>
                 <q-tab name="group" v-if="groupTickets.length > 0">
                   Grupos
-                  <q-badge v-if="groupTickets.length > 0" color="red" textColor="white">{{
-                    groupTickets.length
-                  }}</q-badge>
+                  <q-badge
+                    v-if="groupTickets.length > 0"
+                    color="red"
+                    text-color="white"
+                  >
+                    {{ groupTickets.length }}
+                  </q-badge>
                 </q-tab>
               </q-tabs>
             </div>
@@ -329,7 +347,7 @@
 
       <q-page-container>
         <router-view
-          :mensagensRapidas="mensagensRapidas"
+          :mensagens-rapidas="mensagensRapidas"
           :key="ticketFocado.id"
         ></router-view>
       </q-page-container>
@@ -448,7 +466,10 @@
                   <template
                     v-slot:option="{ itemProps, itemEvents, opt, selected, toggleOption }"
                   >
-                    <q-item v-bind="itemProps" v-on="itemEvents">
+                    <q-item
+                      v-bind="itemProps"
+                      v-on="itemEvents"
+                    >
                       <q-item-section>
                         <q-item-label v-html="opt.tag"></q-item-label>
                       </q-item-section>
@@ -475,7 +496,10 @@
                     </q-chip>
                   </template>
                   <template v-slot:no-option="{ itemProps, itemEvents }">
-                    <q-item v-bind="itemProps" v-on="itemEvents">
+                    <q-item
+                      v-bind="itemProps"
+                      v-on="itemEvents"
+                    >
                       <q-item-section>
                         <q-item-label class="text-negative text-bold">
                           Ops... Sem etiquetas criadas!
@@ -519,7 +543,10 @@
                   <template
                     v-slot:option="{ itemProps, itemEvents, opt, selected, toggleOption }"
                   >
-                    <q-item v-bind="itemProps" v-on="itemEvents">
+                    <q-item
+                      v-bind="itemProps"
+                      v-on="itemEvents"
+                    >
                       <q-item-section>
                         <q-item-label v-html="opt.name"></q-item-label>
                       </q-item-section>
@@ -540,10 +567,16 @@
                     </q-chip>
                   </template>
                   <template v-slot:no-option="{ itemProps, itemEvents }">
-                    <q-item v-bind="itemProps" v-on="itemEvents">
+                    <q-item
+                      v-bind="itemProps"
+                      v-on="itemEvents"
+                    >
                       <q-item-section>
                         <q-item-label class="text-negative text-bold">
                           Ops... Sem carteiras disponíveis!!
+                        </q-item-label>
+                        <q-item-label caption>
+                          Cadastre novas carteiras na administração de sistemas.
                         </q-item-label>
                       </q-item-section>
                     </q-item>
@@ -627,17 +660,17 @@
         </q-scroll-area>
       </q-drawer>
 
-      <ModalNovoTicket :modalNovoTicket.sync="modalNovoTicket" />
+      <ModalNovoTicket :modal-novo-ticket.sync="modalNovoTicket" />
       <ContatoModal
-        :contactId="selectedContactId"
-        :modalContato.sync="modalContato"
-        @contatoModal:contato-editado="contatoEditado"
+        :contact-id="selectedContactId"
+        :modal-contato.sync="modalContato"
+        @contato-modal:contato-editado="contatoEditado"
       />
 
       <ModalUsuario
-        :isProfile="true"
-        :modalUsuario.sync="modalUsuario"
-        :usuarioEdicao.sync="usuario"
+        :is-profile="true"
+        :modal-usuario.sync="modalUsuario"
+        :usuario-edicao.sync="usuario"
       />
 
       <q-dialog
@@ -671,28 +704,27 @@
                 class="q-pl-sm"
                 :class="{ 'text-black': !$q.dark.isActive }"
               >
-                <template v-for="(log, idx) in logsTicket">
-                  <q-timeline-entry
-                    :key="(log && log.id) || idx"
-                    :subtitle="$formatarData(log.createdAt, 'dd/MM/yyyy HH:mm')"
-                    :color="(messagesLog[log.type] && messagesLog[log.type].color) || ''"
-                    :icon="(messagesLog[log.type] && messagesLog[log.type].icon) || ''"
-                  >
-                    <template v-slot:title>
-                      <div
-                        :class="{ 'text-white': $q.dark.isActive }"
-                        style="width: calc(100% - 20px)"
-                      >
-                        <div class="row col text-bold text-body2">
-                          {{ (log.user && log.user.name) || "Bot" }}:
-                        </div>
-                        <div class="row col">
-                          {{ messagesLog[log.type] && messagesLog[log.type].message }}
-                        </div>
+                <q-timeline-entry
+                  v-for="log in logsTicket"
+                  v-bind:key="log.id || $uuid()"
+                  :subtitle="$formatarData(log.createdAt, 'dd/MM/yyyy HH:mm')"
+                  :color="(messagesLog[log.type] && messagesLog[log.type].color) || ''"
+                  :icon="(messagesLog[log.type] && messagesLog[log.type].icon) || ''"
+                >
+                  <template v-slot:title>
+                    <div
+                      :class="{ 'text-white': $q.dark.isActive }"
+                      style="width: calc(100% - 20px)"
+                    >
+                      <div class="row col text-bold text-body2">
+                        {{ (log.user && log.user.name) || "Bot" }}:
                       </div>
-                    </template>
-                  </q-timeline-entry>
-                </template>
+                      <div class="row col">
+                        {{ messagesLog[log.type] && messagesLog[log.type].message }}
+                      </div>
+                    </div>
+                  </template>
+                </q-timeline-entry>
               </q-timeline>
             </q-scroll-area>
           </q-card-section>
@@ -711,16 +743,8 @@ import ContatoModal from 'src/pages/contatos/ContatoModal'
 import ItemTicket from './ItemTicket'
 import { ConsultarLogsTicket, ConsultarTickets, DeletarMensagem } from 'src/service/tickets'
 import { mapGetters } from 'vuex'
-import mixinSockets from './mixinSockets'
-import socketInitial from 'src/layouts/socketInitial'
 import ModalNovoTicket from './ModalNovoTicket'
 import { ListarFilas } from 'src/service/filas'
-const queuesData = localStorage.getItem('queues')
-const UserQueues = queuesData && queuesData !== 'undefined' ? JSON.parse(queuesData) : []
-const profile = localStorage.getItem('profile')
-const username = localStorage.getItem('username')
-const usuarioData = localStorage.getItem('usuario')
-const usuario = usuarioData && usuarioData !== 'undefined' ? JSON.parse(usuarioData) : {}
 import StatusWhatsapp from 'src/components/StatusWhatsapp'
 import alertSound from 'src/assets/sound.mp3'
 import { ListarWhatsapps } from 'src/service/sessoesWhatsapp'
@@ -735,9 +759,16 @@ import { RealizarLogout } from 'src/service/login'
 import { ListarUsuarios } from 'src/service/user'
 import MensagemChat from './MensagemChat.vue'
 import { messagesLog } from '../../utils/constants'
+
+const queuesData = localStorage.getItem('queues')
+const UserQueues = queuesData && queuesData !== 'undefined' ? JSON.parse(queuesData) : []
+const profile = localStorage.getItem('profile')
+const username = localStorage.getItem('username')
+const usuarioData = localStorage.getItem('usuario')
+const usuario = usuarioData && usuarioData !== 'undefined' ? JSON.parse(usuarioData) : {}
+
 export default {
   name: 'IndexAtendimento',
-  mixins: [mixinSockets, socketInitial],
   components: {
     ItemTicket,
     ModalNovoTicket,
@@ -1109,10 +1140,12 @@ export default {
     await this.listarUsuarios()
     const { data } = await ListarMensagensRapidas()
     this.mensagensRapidas = data
+
+    // Notification permission check
     if (!('Notification' in window)) {
-    } else {
       Notification.requestPermission()
     }
+
     this.userProfile = localStorage.getItem('profile')
     // this.socketInitial()
 

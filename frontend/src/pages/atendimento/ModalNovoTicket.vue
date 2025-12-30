@@ -9,92 +9,103 @@
       style="width: 500px"
     >
       <q-card-section>
-        <div class="text-h6">Criar Ticket</div>
+        <div class="text-h6">
+          Criar Ticket
+        </div>
       </q-card-section>
+
       <q-card-section>
         <q-select
           ref="selectAutoCompleteContato"
-          autofocus
-          square
-          outlined
-          filled
-          hide-dropdown-icon
-          :loading="loading"
           v-model="contatoSelecionado"
+          :loading="loading"
           :options="contatos"
-          input-debounce="700"
-          @filter="localizarContato"
-          use-input
-          hide-selected
+          autofocus
+          filled
           fill-input
+          hide-dropdown-icon
+          hide-selected
+          input-debounce="700"
+          label="Localizar Contato"
           option-label="name"
           option-value="id"
-          label="Localizar Contato"
+          outlined
           hint="Digite no mínimo duas letras para localizar o contato."
+          square
+          use-input
+          @filter="localizarContato"
         >
           <template v-slot:before-options>
             <q-btn
-              color="primary"
-              no-caps
-              padding
-              ripple
               class="full-width no-border-radius"
-              outline
+              color="primary"
               icon="add"
               label="Adicionar Contato"
+              no-caps
+              outline
+              padding
+              ripple
               @click="modalContato = true"
             />
-
           </template>
+
           <template v-slot:option="scope">
             <q-item
+              v-if="scope.opt.name"
               v-bind="scope.itemProps"
               v-on="scope.itemEvents"
-              v-if="scope.opt.name"
             >
               <q-item-section>
-                <q-item-label> {{ scope.opt.name }}</q-item-label>
-                <q-item-label caption>{{ scope.opt.number }}</q-item-label>
+                <q-item-label>
+                  {{ scope.opt.name }}
+                </q-item-label>
+                <q-item-label caption>
+                  {{ scope.opt.number }}
+                </q-item-label>
               </q-item-section>
             </q-item>
           </template>
         </q-select>
       </q-card-section>
+
       <q-card-actions
         align="right"
         class="q-pr-md"
       >
         <q-btn
-          label="Sair"
-          color="negative"
-          v-close-popup
           class="q-px-md q-mr-lg"
+          color="negative"
+          label="Sair"
+          v-close-popup
         />
         <q-btn
-          label="Salvar"
-          class="q-px-md "
+          class="q-px-md"
           color="primary"
+          label="Salvar"
           @click="criarTicket"
         />
       </q-card-actions>
     </q-card>
+
     <ContatoModal
-      :modalContato.sync="modalContato"
+      :modal-contato.sync="modalContato"
       @contatoModal:contato-criado="contatoCriadoNotoTicket"
     />
   </q-dialog>
-
 </template>
 
 <script>
-const userId = +localStorage.getItem('userId')
 import { ListarContatos } from 'src/service/contatos'
 import { CriarTicket } from 'src/service/tickets'
 import ContatoModal from 'src/pages/contatos/ContatoModal'
 
+const userId = +localStorage.getItem('userId')
+
 export default {
   name: 'ModalNovoTicket',
-  components: { ContatoModal },
+  components: {
+    ContatoModal
+  },
   props: {
     modalNovoTicket: {
       type: Boolean,
@@ -118,10 +129,15 @@ export default {
     },
     async localizarContato (search, update, abort) {
       if (search.length < 2) {
-        if (this.contatos.length) update(() => { this.contatos = [...this.contatos] })
+        if (this.contatos.length) {
+          update(() => {
+            this.contatos = [...this.contatos]
+          })
+        }
         abort()
         return
       }
+
       this.loading = true
       const { data } = await ListarContatos({
         searchParam: search
@@ -132,7 +148,6 @@ export default {
           this.contatos = data.contacts
         } else {
           this.contatos = [{}]
-          // this.$refs.selectAutoCompleteContato.toggleOption({}, true)
         }
       })
       this.loading = false
@@ -143,16 +158,19 @@ export default {
     },
     async criarTicket () {
       if (!this.contatoSelecionado.id) return
+
       this.loading = true
       try {
         const { data: ticket } = await CriarTicket({
           contactId: this.contatoSelecionado.id,
           isActiveDemand: true,
-          userId: userId,
+          userId,
           status: 'open'
         })
+
         await this.$store.commit('SET_HAS_MORE', true)
         await this.$store.dispatch('AbrirChatMensagens', ticket)
+
         this.$q.notify({
           message: `Atendimento Iniciado || ${ticket.contact.name} - Ticket: ${ticket.id}`,
           type: 'positive',
@@ -164,12 +182,13 @@ export default {
             color: 'white'
           }]
         })
+
         this.fecharModal()
+
         if (this.$route.name !== 'atendimento') {
           this.$router.push({ name: 'atendimento' })
         }
       } catch (error) {
-        console.error(error)
         this.$notificarErro('Ocorreu um erro ao iniciar o atendimento!', error)
       }
       this.loading = false
